@@ -2,7 +2,7 @@
 
 Run commands from the repository root unless a `cd` is shown. Shell examples use Bash
 (Git Bash on Windows); environment-assignment syntax is not PowerShell syntax. Requirements:
-Python 3.11, [uv](https://docs.astral.sh/uv/), Node.js 24 LTS with npm, and optionally Docker with
+Python 3.11, [uv](https://docs.astral.sh/uv/), Node.js 24 LTS (24.15 or newer: jsdom 31 requires it) with npm, and optionally Docker with
 Compose v2. Python components are independent projects: **do not combine their environments**.
 See the [compatibility evidence](../research/compatibility-matrix.md).
 
