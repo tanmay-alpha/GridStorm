@@ -7,11 +7,24 @@ demand and renewable stress) as a typed, hashed scenario, solve it with establis
 units on every number. It is **not** an operational tool: it does not connect to live grid data,
 does not forecast real events and does not replace utility security assessment.
 
+**In plain words.** An electricity grid must produce exactly as much power as people use, every
+second. GridStorm is a free "what if" simulator for when that goes wrong: pick an open research
+grid, switch off a power plant or a line, raise demand or take away the wind, and see whether the
+lights stay on: how much demand goes unserved, which lines overload, and how that compares with a
+normal day. No account or power-systems background is needed.
+
+**New here?** Open the app and press **How to use** in the header (or go to
+[`/start`](https://gridstorm.vercel.app/start)): a 3-minute beginner's guide with your first
+simulation step by step, what every page is for, and the key words in plain language. Every page
+also has a tips bar under the menu; *How to use this page* opens its steps and terms.
+
 > **GridStorm is a research and teaching tool.** It is not a live utility control system and not a
 > validated real-world blackout predictor. Every number shown is labelled
 > `observed | estimated | synthetic | modeled | calculated`.
 
-![GridStorm home: the IEEE 14-bus guided demonstration](docs/media/home-light.png)
+![GridStorm home: what GridStorm is for, and the IEEE 14-bus guided demonstration](docs/media/home-light.png)
+
+![Beginner's guide (/start): what GridStorm is, your first simulation, every page explained](docs/media/start-light.png)
 
 | | |
 |---|---|
@@ -25,6 +38,7 @@ does not forecast real events and does not replace utility security assessment.
 ## Contents
 
 [Live demo](#live-demo) · [Guided demonstration](#guided-demonstration) · [Features](#key-features) ·
+[Help for newcomers](#help-for-newcomers) ·
 [Data](#data-observatory-and-datasets) · [Engines](#scientific-engines) ·
 [Architecture](#architecture) · [Reproducibility](#reproducibility-and-scientific-methods) ·
 [Install](#installation-and-local-development) · [Example](#example-experiment) ·
@@ -45,8 +59,9 @@ meanwhile. Live solves are limited to one at a time, with per-job time and memor
 This README describes GridStorm 3.3, deployed on 2026-11-17 (web and API built from `565aea3`;
 see TODO G33-07 for the production checks), plus the 3.4 completion pass of 2026-11-19 (TODO
 G34-01…04): every local gate re-run green, lint warnings removed, and e2e runs no longer overwrite
-the committed audit screenshots. 3.4 changes no API, data or science; its web build (`9467df4`) is
-live on Vercel and the API still runs `565aea3`.
+the committed audit screenshots, and 3.5 of 2026-12-24 (TODO G35-01…05): in-app onboarding for
+newcomers ([below](#help-for-newcomers)). 3.4 and 3.5 change only the web app; the API still runs
+`565aea3`.
 
 ## Guided demonstration
 
@@ -67,6 +82,27 @@ is forced out and the remaining dispatchable capacity cannot cover the 259 MW de
    reports with SHA-256 hashes.
 
 The full walkthrough, every page and every metric formula are in the [user guide](docs/user-guide.md).
+
+## Help for newcomers
+
+The web app explains itself without this README (added in 3.5):
+
+- **Home** (`/`) says what GridStorm is for in one sentence and offers four example questions
+  ("What if the biggest power plant fails?", "+20 % demand in a cold spell", "wind at 30 % for a
+  day", "does storage help?"), each opening the exact preset or study that answers it.
+- **Beginner's guide** (`/start`, *How to use* in the header and at the top of the mobile menu):
+  what GridStorm is and is not, the first simulation in five steps, every page with the question it
+  answers, 16 key terms in plain language and an FAQ (cold starts, precomputed grids, cost units,
+  reuse).
+- **Tips bar on every page**: one line with the page's purpose; *How to use this page* expands the
+  steps, a link to the next step and the terms used on that page. The ✕ hides it for that page;
+  *Show page tips again* on `/start` restores all of them. During the guided demo (`guide=1`) the
+  bar steps aside for the demo's own numbered steps.
+- **Menus** show a one-line description under each entry (mobile menu and *Advanced research*) and
+  as a tooltip on the desktop bar.
+
+All help text lives in one file, `apps/web/src/features/help/content.ts`; a unit test fails if a
+menu page has no guide or a guide cites an undefined term.
 
 ## Key features
 
@@ -301,7 +337,7 @@ On Windows, run these in Git Bash and make sure `python3` is a real interpreter 
 
 Locally: `bash scripts/test_all.sh` runs every component's tests in its own environment (same
 marker selection as CI; 17 components, 950 tests on 2026-11-19); in `apps/web`, `npm run typecheck`,
-`npm run lint`, `npm test` (418 tests), `npm run e2e`. The e2e specs need a local API (see
+`npm run lint`, `npm test` (427 tests), `npm run e2e`. The e2e specs need a local API (see
 [local development](docs/deployment/local-development.md#execution-modes-and-diagnostics)); their
 screenshots go to the git-ignored `test-results/`, and the dated evidence under
 `docs/audit/screenshots/` is rewritten only with `GRIDSTORM_WRITE_EVIDENCE=1`. Details: [CI](docs/deployment/ci.md).

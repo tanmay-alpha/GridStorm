@@ -8,7 +8,7 @@ PypsaEurBuilder, StormRisk, CrossEngine, SimBenchAC, StormML) · C Frontend (Fro
 D Data (DataPipelines, Research, ObservedEvents, ExplorerPort, DocsWriter) · E Backend/Infra (Backend,
 CIDevOps) · F Verification (Verifier) · I Integration owner.
 
-Last updated: 2026-11-19
+Last updated: 2026-12-24
 
 ## Progress dashboard
 
@@ -20,6 +20,19 @@ Last updated: 2026-11-19
 | VERIFIED (evidence recorded) | 46 | research, licensing (incl. ENTSO-E remediation), all science engines, data, CI, verification, security, a11y/perf audit, EENS wording |
 
 Live (since 2026-11-17, GridStorm 3.3): https://gridstorm.vercel.app (Vercel `dpl_5Q7ec9WXkVtkra8EPdWUpBf6XCvD`, Git build of `main` `565aea3`, PR #15) · API `/health` git_sha `565aea3`. Previous (3.2): https://gridstorm.vercel.app (Vercel `dpl_HXJ6tmwRhBqWrqMQgasMBLkq4eMT`, Git build of `main` `f8b3c28`, PR #14) · https://gridstorm-api.onrender.com (`/health` git_sha `f8b3c28`; `/ready` postgres + supabase durable) · CI green on PR #14 (28/28, run 44006783223) and on `main` (run 44008687576); scientific reproducibility on `main` incl. full tests green (run 44009643558); production browser smoke (44009033246) and production smoke (44009037283) green; `scripts/probe_production.py` all PASS. Earlier: web `387f584` / API `127db27` (PR #12/#13), `cf482f2` (3.0).
+
+## GridStorm 3.5 — onboarding: a newcomer can tell what GridStorm is for and how to use it (2026-12-24)
+
+Problem reported by the owner: a first-time visitor cannot tell what the project is for or how to use it. Web only; no API, data or science changes. Built on `main` `33dc881`. **5/5 LOCALLY TESTED.**
+Statuses as in 3.2.
+
+| ID | Task | Pri | Status | Acceptance criteria | Evidence |
+|---|---|---|---|---|---|
+| G35-01 | Home says what GridStorm is for in plain words | P0 | LOCALLY TESTED | Purpose readable without power-systems vocabulary; concrete example questions lead to the exact preset | Hero: "a free 'what if' simulator for electricity grids…"; "New here?" link to `/start`; plain facts (no account, nothing touches a real grid); new "Questions you can answer" row: biggest plant fails (guided demo), +20 % demand (`scigrid-de-high-demand`), wind at 30 % (`scigrid-de-wind-lull`), storage (`/mitigation`), wording checked against the preset YAML; workflow cards rewritten plainly. `HomePage.test.tsx` asserts the purpose text and the four exact links |
+| G35-02 | Beginner's guide `/start` | P0 | LOCALLY TESTED | What it is / is not, first run step by step, every page, terms, FAQ | `features/help/GettingStartedPage.tsx`: problem / what it does / who it is for, "what it is not", 5-step first simulation + CTA, all 12 pages with the question each answers, 16 plain-language terms, 6 FAQ (cold start, precomputed grids, cost units, reuse…), "Show page tips again" |
+| G35-03 | Per-page tips bar | P1 | LOCALLY TESTED | Every menu page states its purpose; steps and terms one click away; dismissible; no first-screen regression of the guided demo | `features/help/PageHelp.tsx` between header and main: one line (title + purpose), *How to use this page* expands numbered steps, next-step link and "words used on this page"; ✕ hides it per page (localStorage, corrupt value ignored); hidden on `guide=1` (the guided run page's first-screen check failed by 14.5 px with it); panel capped at 50 vh |
+| G35-04 | Navigation explains itself | P1 | LOCALLY TESTED | Newcomer finds help from every page; menu entries say what they are | *How to use* link in the header (icon below 1280 px, hidden below 640 px where the mobile menu leads with it); one-line description under each mobile/research menu entry (`aria-describedby`, accessible names unchanged) and as a tooltip on the desktop bar |
+| G35-05 | Verification | P0 | LOCALLY TESTED | All web gates; e2e on the local API; a11y; visual | tsc and ESLint clean; vitest 47 files / 427 tests (was 46 / 418; new `help.test.tsx`: route matching incl. `/database` ≠ `/data`, every menu page has a guide, every cited term exists, dismiss persists per page + restore, corrupt storage, guided-demo exception); Playwright 52 specs: 45 passed + 6 opt-in skipped, 1 failure (above) fixed and rerun with journey + landing 6/6; axe-core 4.10 WCAG 2 A/AA on `/`, `/start`, `/studio`, `/explore`, `/library` (tips panel open) × light/dark: 0 violations; 390 px: 0 horizontal overflow; entry chunk 149.7 → 155.9 KiB gzip (+6.2 KiB help text, rendered synchronously so the bar causes no layout shift) |
 
 ## GridStorm 3.4 — completion and hygiene pass (2026-11-19)
 

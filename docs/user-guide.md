@@ -8,6 +8,12 @@ computed under.
 Terms are defined in the [glossary](glossary.md); the architecture is explained in the
 [engineering story](engineering-story.md).
 
+New to power systems? The app has its own plain-language help: **How to use** in the header opens
+the beginner's guide (`/start`: what GridStorm is for, the first simulation in five steps, every
+page and the question it answers, key terms, FAQ), and the tips bar under the menu on every page
+expands to that page's steps and terms (*How to use this page*). This guide is the precise
+reference behind those summaries.
+
 ## Contents
 
 1. [The demo story](#1-the-demo-story)
