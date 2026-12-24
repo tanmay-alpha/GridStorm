@@ -48,6 +48,9 @@ updates:
         update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: numpy
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # services/api pins sqlalchemy<2.1; a 2.1 update rewrites that pin. Adopt 2.1 deliberately.
+      - dependency-name: sqlalchemy
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   - package-ecosystem: npm
     directory: /apps/web
