@@ -7,6 +7,7 @@ small). The scientific checks recompute metrics from the returned series indepen
 from __future__ import annotations
 
 import copy
+import hashlib
 import math
 
 import httpx
@@ -123,7 +124,8 @@ def test_job_lifecycle_and_result(client: httpx.Client, completed_job: dict, acd
     body = {k: v for k, v in result.items() if k != "manifest"}
     body["solver"] = {k: v for k, v in body["solver"].items() if k != "wall_time_s"}
     assert manifest["result_sha256"] == canonical_sha256(body), "result_sha256 mismatch"
-    assert job["result_sha256"] == manifest["result_sha256"]
+    # The job records the hash of the stored bytes, which include the manifest and timings.
+    assert job["result_sha256"] == hashlib.sha256(res.content).hexdigest()
 
     met = client.get(f"/api/v1/simulations/{job['id']}/metrics")
     assert met.status_code == 200, met.text
