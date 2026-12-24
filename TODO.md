@@ -23,7 +23,7 @@ Live (since 2026-11-17, GridStorm 3.3): https://gridstorm.vercel.app (Vercel `dp
 
 ## GridStorm 3.6 — every failing run accounted for; dependency health (2026-12-24)
 
-Owner asked to fix every failed commit/run and test the project properly. Audit of the last 200 workflow runs: 174 success, 18 failure, 7 cancelled, 1 in progress. Branch `fix/dependency-health` from `main` `b73f028`.
+Owner asked to fix every failed commit/run and test the project properly. Audit of the last 200 workflow runs: 174 success, 18 failure, 7 cancelled, 1 in progress. Branch `fix/dependency-health` from `main` `b73f028`, PR [#28](https://github.com/tanmay-alpha/GridStorm/pull/28) (27/27 checks green, incl. e2e and the Vercel Playwright smoke) → merged as `86a275c`. On `main` `86a275c`: CI 23/23 (run 51563371713); scientific reproducibility (51563477160), production smoke (51564307402) and public browser smoke (51564312572) green; Vercel deployed; Render API redeployed (`/health` git_sha `86a275c`, `/ready` postgres + durable Supabase storage + HiGHS ok); `scripts/probe_production.py` 30 PASS / 0 other. Open PRs after: none (#17, #18, #26, #27 closed with reasons). **6/6 DEPLOYED or DOCUMENTED.**
 
 | ID | Failing runs | Root cause | Fix | Status | Evidence |
 |---|---|---|---|---|---|
