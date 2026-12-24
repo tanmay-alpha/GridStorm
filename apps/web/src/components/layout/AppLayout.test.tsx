@@ -41,6 +41,13 @@ describe('AppLayout', () => {
     expect(screen.getByRole('link', { name: 'Simulate' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByText('Advanced research')).toBeInTheDocument()
   })
+  it('offers the beginner’s guide in the header and explains the current page', () => {
+    renderAt('/studio')
+    expect(screen.getByRole('link', { name: 'How to use GridStorm' })).toHaveAttribute('href', '/start')
+    expect(screen.getByTestId('page-help')).toHaveAttribute('data-page', 'studio')
+    // Research menu entries keep their short accessible name; the description is attached separately.
+    expect(screen.getByRole('link', { name: 'Workbench' })).toHaveAccessibleDescription('Published studies you can reproduce')
+  })
   it('closes the Advanced research menu after one of its links is followed', () => {
     renderAt('/studio')
     const details = screen.getByText('Advanced research').closest('details') as HTMLDetailsElement

@@ -74,6 +74,19 @@ describe('Overview', () => {
     expect(screen.getByRole('heading', { name: /Can the grid still serve demand/ })).toBeInTheDocument()
   })
 
+  it('says in plain words what GridStorm is for and points newcomers to the beginner’s guide', () => {
+    home()
+    expect(screen.getByTestId('home-purpose')).toHaveTextContent('“what if” simulator for electricity grids')
+    expect(screen.getByTestId('home-start-guide')).toHaveAttribute('href', '/start')
+    // Each example question opens the exact preset (or page) that answers it.
+    expect(screen.getAllByTestId('home-question').map((a) => a.getAttribute('href'))).toEqual([
+      '/studio?network=pglib-case14-ieee&preset=pglib-case14-ieee-gen-1-outage&guide=1',
+      '/studio?network=scigrid-de&preset=scigrid-de-high-demand',
+      '/studio?network=scigrid-de&preset=scigrid-de-wind-lull',
+      '/mitigation',
+    ])
+  })
+
   it('lists the datasets the API serves, with counts from the API and links to Explorer and the Data Observatory', async () => {
     home()
     const cards = await screen.findAllByTestId('home-dataset-card')

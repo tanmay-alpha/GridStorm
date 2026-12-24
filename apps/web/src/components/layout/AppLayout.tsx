@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { Dialog } from 'radix-ui'
-import { Menu, Moon, Sun, X, Zap } from 'lucide-react'
+import { CircleHelp, Menu, Moon, Sun, X, Zap } from 'lucide-react'
 import { useHealth } from '../../api/hooks'
+import { PageHelp } from '../../features/help/PageHelp'
 import { useTheme } from '../../lib/themeContext'
 import { useDocumentTitle } from '../../lib/title'
 import { cn } from '../ui/cn'
@@ -56,18 +57,69 @@ function ThemeToggle() {
   )
 }
 
-function NavItems({ onNavigate, vertical, research = false }: { onNavigate?: () => void; vertical?: boolean; research?: boolean }) {
+function NavItems({
+  onNavigate,
+  vertical,
+  research = false,
+  idPrefix,
+}: {
+  onNavigate?: () => void
+  /** Vertical menus show each link's plain-language description under its label. */
+  vertical?: boolean
+  research?: boolean
+  idPrefix: string
+}) {
   return (
     <ul className={cn('flex', vertical ? 'flex-col gap-1' : 'items-center gap-1')}>
-      {(research ? RESEARCH_NAV : WORKSPACE_NAV).map((n) => (
-        <li key={n.to}>
-          <NavLink to={n.to} onClick={onNavigate} className={({ isActive }) => cn(
-            'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors',
-            isActive ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
-          )}>{n.label}</NavLink>
-        </li>
-      ))}
+      {(research ? RESEARCH_NAV : WORKSPACE_NAV).map((n) => {
+        const descId = `${idPrefix}-${n.to.slice(1)}`
+        return (
+          <li key={n.to}>
+            <NavLink
+              to={n.to}
+              onClick={onNavigate}
+              title={vertical ? undefined : n.description}
+              aria-describedby={vertical ? descId : undefined}
+              className={({ isActive }) =>
+                cn(
+                  'flex min-h-11 rounded-lg px-3 text-sm font-medium transition-colors',
+                  vertical ? 'flex-col justify-center py-1.5' : 'items-center whitespace-nowrap',
+                  isActive ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
+                )
+              }
+            >
+              {n.label}
+              {vertical && (
+                <span id={descId} aria-hidden className="text-2xs font-normal text-fg-subtle">
+                  {n.description}
+                </span>
+              )}
+            </NavLink>
+          </li>
+        )
+      })}
     </ul>
+  )
+}
+
+function HelpLink({ onNavigate, block = false }: { onNavigate?: () => void; block?: boolean }) {
+  return (
+    <NavLink
+      to="/start"
+      onClick={onNavigate}
+      aria-label="How to use GridStorm"
+      data-testid="help-link"
+      className={({ isActive }) =>
+        cn(
+          'items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-colors',
+          block ? 'flex min-h-11 border border-accent/40 bg-accent-soft/60 text-accent' : 'hidden min-h-11 sm:inline-flex',
+          !block && (isActive ? 'bg-accent-soft text-accent' : 'text-accent hover:bg-accent-soft'),
+        )
+      }
+    >
+      <CircleHelp aria-hidden className="size-4 shrink-0" />
+      <span className={block ? undefined : 'hidden xl:inline'}>How to use{block && ' GridStorm'}</span>
+    </NavLink>
   )
 }
 
@@ -96,13 +148,14 @@ export function AppLayout() {
           <span className="text-[15px]">GridStorm</span>
         </NavLink>
         <nav aria-label="Main" className="ml-2 hidden min-w-0 flex-1 items-center gap-4 lg:flex">
-          <div aria-label="Main workspace"><NavItems /></div>
+          <div aria-label="Main workspace"><NavItems idPrefix="nav-main" /></div>
           <details ref={researchMenu} className="relative">
             <summary className={cn('flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm text-fg-muted hover:bg-surface-2', RESEARCH_NAV.some((n) => location.pathname.startsWith(n.to)) && 'bg-accent-soft text-accent')}>Advanced research</summary>
-            <div className="gs-panel absolute right-0 top-full mt-2 min-w-48 p-2 shadow-xl">
+            <div className="gs-panel absolute right-0 top-full mt-2 w-72 p-2 shadow-xl">
               <NavItems
                 research
                 vertical
+                idPrefix="nav-research"
                 onNavigate={() => {
                   if (researchMenu.current) researchMenu.current.open = false
                 }}
@@ -111,6 +164,7 @@ export function AppLayout() {
           </details>
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-2">
+          <HelpLink />
           <BackendStatus />
           <ThemeToggle />
           <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
@@ -125,7 +179,7 @@ export function AppLayout() {
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
-              <Dialog.Content className="fixed inset-y-0 right-0 z-50 w-64 border-l border-line bg-surface p-3 shadow-xl">
+              <Dialog.Content className="fixed inset-y-0 right-0 z-50 w-72 overflow-y-auto border-l border-line bg-surface p-3 shadow-xl">
                 <div className="mb-2 flex items-center justify-between">
                   <Dialog.Title className="text-sm font-semibold">Navigation</Dialog.Title>
                   <Dialog.Close asChild>
@@ -136,16 +190,18 @@ export function AppLayout() {
                 </div>
                 <Dialog.Description className="sr-only">GridStorm sections</Dialog.Description>
                 <nav aria-label="Mobile">
-                  <p className="gs-label mb-2">Main workspace</p>
-                  <NavItems vertical onNavigate={() => setMenuOpen(false)} />
+                  <HelpLink block onNavigate={() => setMenuOpen(false)} />
+                  <p className="gs-label mb-2 mt-5">Main workspace</p>
+                  <NavItems vertical idPrefix="nav-mobile" onNavigate={() => setMenuOpen(false)} />
                   <p className="gs-label mb-2 mt-6">Advanced research</p>
-                  <NavItems research vertical onNavigate={() => setMenuOpen(false)} />
+                  <NavItems research vertical idPrefix="nav-mobile-research" onNavigate={() => setMenuOpen(false)} />
                 </nav>
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
         </div>
       </header>
+      <PageHelp />
       <main id="main" tabIndex={-1} className="relative min-h-0 flex-1 overflow-auto focus:outline-none">
         <Outlet />
       </main>

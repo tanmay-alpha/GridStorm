@@ -37,6 +37,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, element: page(() => import('./features/home/HomePage')) },
+      { path: 'start', element: page(() => import('./features/help/GettingStartedPage')) },
       { path: 'explore', element: page(() => import('./features/explorer/ExplorerPage')) },
       { path: 'data', element: page(() => import('./features/observatory/ObservatoryPage')) },
       { path: 'data/:datasetId', element: page(withCharts(() => import('./features/observatory/DatasetPage'))) },

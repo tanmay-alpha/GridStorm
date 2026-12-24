@@ -1,6 +1,21 @@
 import { lazy, Suspense } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
-import { ArrowRight, BookOpen, Compass, Database, FlaskConical, GitCompareArrows, Map, ShieldCheck, Zap } from 'lucide-react'
+import {
+  ArrowRight,
+  BatteryCharging,
+  BookOpen,
+  CircleHelp,
+  Compass,
+  Database,
+  Factory,
+  FlaskConical,
+  GitCompareArrows,
+  Map,
+  ShieldCheck,
+  Snowflake,
+  Wind,
+  Zap,
+} from 'lucide-react'
 import { useNetworks } from '../../api/hooks'
 import type { NetworkSummary } from '../../api/types'
 import { Badge, DatasetCard, ProvenanceBadge, PROVENANCE_DESCRIPTION } from '../../components/ui'
@@ -11,10 +26,18 @@ import { GUIDED_DEMO_URL } from '../studio/flow'
 const GridPreview = lazy(() => import('./GridPreview'))
 
 const CAPABILITIES = [
-  { icon: Map, title: 'Explore a grid', to: '/explore', link: 'Open Grid Explorer', text: 'Inspect buses, lines, transformers and generation in open research networks — geographic maps and schematic layouts are labelled as such.' },
-  { icon: Zap, title: 'Build a crisis', to: '/studio', link: 'Design a scenario', text: 'Start from a reproducible preset, then change outages, demand or renewable availability. Scenarios are validated before anything runs.' },
-  { icon: GitCompareArrows, title: 'Compare the impact', to: '/compare', link: 'Compare runs', text: 'Compare a scenario with its baseline: explicit units, time series, loading changes on the map and downloadable results.' },
-  { icon: ShieldCheck, title: 'Trace every assumption', to: '/methods', link: 'Read the methods', text: 'Dataset provenance, model limitations and solver warnings travel with the numbers. Research outputs are not operational forecasts.' },
+  { icon: Map, title: 'Explore a grid', to: '/explore', link: 'Open Grid Explorer', text: 'See the substations, power lines and power plants of open research grids, on a map or as a diagram.' },
+  { icon: Zap, title: 'Build a crisis', to: '/studio', link: 'Design a scenario', text: 'Pick a ready-made crisis or make your own: switch off plants or lines, raise demand, take away wind and sun. GridStorm checks it before running.' },
+  { icon: GitCompareArrows, title: 'Compare the impact', to: '/compare', link: 'Compare runs', text: 'See how big the blackout is and what changed compared with a normal day, line by line and hour by hour. Download everything.' },
+  { icon: ShieldCheck, title: 'Trace every assumption', to: '/methods', link: 'Read the methods', text: 'Every number says where it comes from and what the model leaves out. These are research models, not forecasts.' },
+]
+
+/** Questions a first-time visitor can answer, each linked to where GridStorm answers it. */
+const QUESTIONS = [
+  { icon: Factory, q: 'What if the biggest power plant of a small test grid suddenly fails?', to: GUIDED_DEMO_URL, cta: 'Guided demo' },
+  { icon: Snowflake, q: 'What if demand across Germany jumps 20 % in a cold spell?', to: '/studio?network=scigrid-de&preset=scigrid-de-high-demand', cta: 'Open this crisis' },
+  { icon: Wind, q: 'What if the wind delivers only 30 % of normal for a whole day?', to: '/studio?network=scigrid-de&preset=scigrid-de-wind-lull', cta: 'Open this crisis' },
+  { icon: BatteryCharging, q: 'Does storage dispatch reduce a blackout in a cold, dark, windless spell?', to: '/mitigation', cta: 'Mitigation studies' },
 ]
 
 const EVIDENCE = [
@@ -102,8 +125,9 @@ export default function HomePage() {
             <br />
             <span className="text-accent">Test its resilience.</span>
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-fg-muted">
-            GridStorm connects open grid data, crisis scenarios and reproducible simulations — so you can see what changes, why it changes and where the model stops.
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-fg-muted" data-testid="home-purpose">
+            GridStorm is a free <strong className="font-semibold text-fg">“what if” simulator for electricity grids</strong>. Pick a grid, switch off a power plant
+            or a line, raise demand or take away the wind, and see whether the lights stay on: how many customers lose power, which lines overload, and why.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link data-testid="try-sample-crisis" to={GUIDED_DEMO_URL} className="inline-flex min-h-11 items-center gap-3 rounded-lg bg-accent px-5 py-3 font-semibold text-accent-fg hover:opacity-90">
@@ -114,15 +138,20 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="mt-4 text-sm text-fg-muted">
-            Prefer to build your own?{' '}
+            New here?{' '}
+            <Link to="/start" className="font-medium text-accent underline underline-offset-2" data-testid="home-start-guide">
+              Read the 3-minute beginner’s guide
+            </Link>
+            . Prefer to build your own?{' '}
             <Link to="/studio" className="font-medium text-accent underline underline-offset-2" data-testid="open-studio">
               Open Crisis Studio
             </Link>
             .
           </p>
           <ul className="mt-8 flex flex-col gap-2 border-t border-line pt-5 text-sm text-fg-muted">
-            <li className="flex gap-2.5"><ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />Every value carries a provenance class: observed, estimated, synthetic, modeled or calculated.</li>
-            <li className="flex gap-2.5"><Database aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />Money stays in each dataset's declared cost basis; benchmark cost units are never shown as euros.</li>
+            <li className="flex gap-2.5"><CircleHelp aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />No account, nothing to install, no power-systems background needed. Nothing you do here touches a real grid.</li>
+            <li className="flex gap-2.5"><ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />Every value says where it comes from: observed, estimated, synthetic, modeled or calculated.</li>
+            <li className="flex gap-2.5"><Database aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />Costs stay in each dataset's own unit; benchmark cost units are never shown as euros.</li>
           </ul>
         </div>
         <aside className="gs-panel flex flex-col overflow-hidden" aria-labelledby="guide-heading" data-testid="guided-demo-card">
@@ -156,6 +185,34 @@ export default function HomePage() {
             </ol>
           </div>
         </aside>
+      </section>
+
+      <section className="mt-14 sm:mt-20" aria-labelledby="questions-title">
+        <p className="gs-label text-accent">Why use it</p>
+        <h2 id="questions-title" className="mt-1 text-xl font-semibold tracking-tight">
+          Questions you can answer in a few minutes
+        </h2>
+        <p className="mt-1 max-w-3xl text-sm text-fg-muted">
+          A grid must produce exactly as much electricity as people use, every second. When something breaks, the rest of the grid has to cope,
+          or customers lose power. GridStorm lets you test that safely on open research grids, with the same solvers researchers use.
+        </p>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {QUESTIONS.map(({ icon: Icon, q, to, cta }) => (
+            <li key={q}>
+              <Link
+                to={to}
+                className="group flex h-full flex-col rounded-[10px] border border-line bg-surface p-4 shadow-panel transition-colors hover:border-accent"
+                data-testid="home-question"
+              >
+                <Icon aria-hidden className="size-5 text-accent" />
+                <span className="mt-2 flex-1 font-medium leading-snug text-fg">{q}</span>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent">
+                  {cta} <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mt-14 sm:mt-20" aria-labelledby="how-it-works">
