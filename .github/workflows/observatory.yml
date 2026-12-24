@@ -55,7 +55,7 @@ jobs:
       - name: Sync locked environment
         run: uv sync --locked --python 3.11
       - name: Restore OPSD source (130 MB, sha256-pinned)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.GRIDSTORM_DATA_CACHE }}/opsd
           key: opsd-time-series-2020-10-06-6a7f2bc5
