@@ -23,7 +23,7 @@ Live (since 2026-11-17, GridStorm 3.3): https://gridstorm.vercel.app (Vercel `dp
 
 ## GridStorm 3.5 — onboarding: a newcomer can tell what GridStorm is for and how to use it (2026-12-24)
 
-Problem reported by the owner: a first-time visitor cannot tell what the project is for or how to use it. Web only; no API, data or science changes. Built on `main` `33dc881`. **5/5 LOCALLY TESTED.**
+Problem reported by the owner: a first-time visitor cannot tell what the project is for or how to use it. Web only; no API, data or science changes. Built on `main` `33dc881`, pushed as `f926816` → `5564eb5`; CI on `main` green (run 51556137525, 23/23 jobs incl. Playwright e2e); Vercel deployed `5564eb5`; production checked in a browser: `/start` titled "How to use GridStorm · GridStorm", `/studio` shows the tips bar. API unchanged (`565aea3`). **5/5 DEPLOYED** (statuses in the table record the local evidence).
 Statuses as in 3.2.
 
 | ID | Task | Pri | Status | Acceptance criteria | Evidence |
