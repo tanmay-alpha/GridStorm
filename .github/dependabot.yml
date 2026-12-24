@@ -3,6 +3,10 @@ updates:
   # Every uv project (pyproject.toml + uv.lock). Dependabot's "uv" ecosystem updates uv.lock.
   # Listed explicitly (globs would also match manifest-less dirs such as pipelines/pypsa-eur);
   # add new components here when they commit a uv.lock.
+  # Not listed: /workers/pandapower and /pipelines/network-import. Their uv.lock files are recorded
+  # (by sha256) as inputs of committed artifacts (cross-engine, network import), so any automatic
+  # lock change fails tests/integration (test_offline_data). Bump them by hand together with the
+  # regenerated artifacts.
   - package-ecosystem: uv
     directories:
       - /packages/canonical-grid
@@ -13,11 +17,9 @@ updates:
       - /workers/advisor
       - /workers/distribution
       - /workers/grid2op
-      - /workers/pandapower
       - /workers/pypsa
       - /services/analytics
       - /services/api
-      - /pipelines/network-import
       - /pipelines/observed
       - /tests/integration
     schedule:
@@ -38,6 +40,14 @@ updates:
         update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: highspy
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # pandapower 3.5.x AC-OPF (pypower/d2Sbr_dV2.py) uses sparse `.H`, removed in SciPy 1.14
+      # (pyproject pins scipy<1.14); SciPy 1.13 in turn caps numpy below 2.3. Dependabot rewrote the
+      # pin and broke stormml (AttributeError: 'csr_matrix' object has no attribute 'H'), and its
+      # numpy update job failed as unresolvable every week. Bump both with pandapower, by hand.
+      - dependency-name: scipy
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: numpy
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   - package-ecosystem: npm
     directory: /apps/web
@@ -47,6 +57,11 @@ updates:
     groups:
       web-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint supports TypeScript >=4.8.4 <6.1.0 (8.77.0); TypeScript 7 makes `npm ci`
+      # fail with ERESOLVE. Revisit when typescript-eslint widens its peer range.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /

@@ -266,7 +266,8 @@ Details: [overview](docs/architecture/overview.md) · [backend](docs/architectur
 
 ## Installation and local development
 
-Requirements: Python 3.11, [uv](https://docs.astral.sh/uv/), Node.js 24 with npm; Docker with
+Requirements: Python 3.11, [uv](https://docs.astral.sh/uv/), Node.js 24.15 or newer with npm (jsdom 31,
+used by the unit tests, requires it); Docker with
 Compose v2 is optional. On Windows, run the shell examples in Git Bash.
 
 ```bash
