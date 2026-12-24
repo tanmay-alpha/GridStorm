@@ -20,8 +20,8 @@ Error codes
 ``unsupported_operation``   engine cannot represent the formulation / event / window / mitigation
 ``unknown_engine``          engine not declared in CAPABILITIES
 
-Warning codes: ``duplicate_outage``, ``large_multiplier``, ``mitigation_not_modelled``,
-``dataset_unpinned``.
+Warning codes: ``duplicate_outage``, ``duplicate_event`` (a repeated multiplier compounds),
+``large_multiplier``, ``mitigation_not_modelled``, ``dataset_unpinned``.
 """
 
 from __future__ import annotations
@@ -278,6 +278,16 @@ def validate(scenario: Scenario | dict, network: Any) -> ValidationReport:
     outage_seen: dict[tuple[str, str], int] = {}
     for i, ev in enumerate(scenario.events):
         p = f"events[{i}]"
+        if isinstance(ev, DemandMultiplier | RenewableAvailabilityMultiplier):
+            first = scenario.events.index(ev)
+            if first < i:
+                warnings.append(
+                    Issue(
+                        code="duplicate_event",
+                        path=p,
+                        message=f"identical to events[{first}]; repeated multipliers compound",
+                    )
+                )
         window = getattr(ev, "window", None)
         if window is not None and not (window.start >= h.start and window.end <= h.end):
             errors.append(

@@ -254,6 +254,16 @@ def test_conflicting_storage_state(network):
     assert codes(rep.errors) == ["conflicting_events"]
 
 
+def test_repeated_multiplier_warns_that_it_compounds(network):
+    ev = {"type": "demand_multiplier", "value": 1.2}
+    rep = validate(base_scenario(events=[ev, ev]), network)
+    assert rep.valid
+    (issue,) = [w for w in rep.warnings if w.code == "duplicate_event"]
+    assert issue.path == "events[1]" and "compound" in issue.message
+    distinct = validate(base_scenario(events=[ev, {**ev, "value": 1.3}]), network)
+    assert "duplicate_event" not in codes(distinct.warnings)
+
+
 # --------------------------------------------------------------------------- capabilities
 
 
