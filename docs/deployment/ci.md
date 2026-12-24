@@ -42,10 +42,29 @@ skipped anywhere in the tree; `--exclude NAME` skips reference files by name. Ex
 
 ## Dependabot
 
-`.github/dependabot.yml`: uv (every project dir listed explicitly — add new components when they
-commit a `uv.lock`; weekly, minor/patch grouped; PyPSA, pandapower, Grid2Op, linopy, highspy
-minor/major bumps ignored — bump by hand and re-run `scientific.yml`), npm (`apps/web`), GitHub
-Actions, Docker (`services/api`).
+`.github/dependabot.yml`: uv (directories listed explicitly; weekly, minor/patch grouped; PyPSA,
+pandapower, Grid2Op, lightsim2grid, linopy, highspy, SciPy, NumPy and SQLAlchemy bumps ignored as
+listed there — bump by hand and re-run `scientific.yml`), npm (`apps/web`), GitHub Actions, Docker
+(`services/api`).
+
+Every tracked `uv.lock` is either managed or a manual exception.
+`tests/integration/test_lock_inventory.py` fails CI on an omission, a stale entry or an exception
+that no committed artifact justifies.
+
+| Directory | Updates | Reason |
+|---|---|---|
+| `packages/canonical-grid`, `packages/stormspec` | Dependabot | schemas and validation; no solver in the lock |
+| `packages/stormbench` | Dependabot | pandapower held; numerics covered by its tests and `scientific.yml` |
+| `packages/stormml` | Dependabot | `scipy<1.14` and pandapower 3.5.4 held |
+| `packages/stormrisk` | Dependabot | PyPSA stack; engine minors held |
+| `workers/pypsa`, `services/api`, `services/analytics` | Dependabot | PyPSA stack; engine minors and `sqlalchemy<2.1` held |
+| `workers/advisor`, `workers/distribution` | Dependabot | pandapower and `pandas<3` held |
+| `workers/grid2op` | Dependabot | Grid2Op, `lightsim2grid<1.4` and `pandas<3` held (committed operation traces) |
+| `pipelines/observed` | Dependabot | PyPSA stack; bundle rebuild checked by `observatory.yml` |
+| `pipelines/pypsa-eur` | Dependabot | dataset checks that mirror the core solver stack, so they must move with it; not the Belgium build |
+| `tests/integration` | Dependabot | HTTP and offline checks; no solver |
+| `tests/scientific` | Dependabot | re-solves presets with `workers/pypsa`, so it must move with that lock |
+| `workers/pandapower`, `pipelines/network-import` | manual | `uv.lock` sha256 is an input of the cross-engine artifacts; bump together with regenerated artifacts |
 
 ## Running locally
 

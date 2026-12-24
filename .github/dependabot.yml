@@ -1,8 +1,8 @@
 version: 2
 updates:
   # Every uv project (pyproject.toml + uv.lock). Dependabot's "uv" ecosystem updates uv.lock.
-  # Listed explicitly (globs would also match manifest-less dirs such as pipelines/pypsa-eur);
-  # add new components here when they commit a uv.lock.
+  # Listed explicitly: tests/integration/test_lock_inventory.py fails when a tracked uv.lock is
+  # neither listed here nor a manual exception (reasons per directory: docs/deployment/ci.md).
   # Not listed: /workers/pandapower and /pipelines/network-import. Their uv.lock files are recorded
   # (by sha256) as inputs of committed artifacts (cross-engine, network import), so any automatic
   # lock change fails tests/integration (test_offline_data). Bump them by hand together with the
@@ -21,7 +21,9 @@ updates:
       - /services/analytics
       - /services/api
       - /pipelines/observed
+      - /pipelines/pypsa-eur
       - /tests/integration
+      - /tests/scientific
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -32,8 +34,13 @@ updates:
       # Scientific engines are pinned deliberately (results reproducibility); bump by hand.
       - dependency-name: pypsa
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # Patch releases too: pandapower 3.5.6 needs scipy>=1.15, unresolvable with stormml's scipy<1.14.
       - dependency-name: pandapower
-        update-types: [version-update:semver-major, version-update:semver-minor]
+        update-types: [version-update:semver-major, version-update:semver-minor, version-update:semver-patch]
+      # pandapower requires pandas<3: the pandas 3 update is unresolvable in advisor, distribution and
+      # grid2op and failed the update job. The PyPSA projects are already on pandas 3.
+      - dependency-name: pandas
+        update-types: [version-update:semver-major]
       - dependency-name: grid2op
         update-types: [version-update:semver-major, version-update:semver-minor]
       # Grid2Op's power-flow backend: changes the committed operation traces; pinned <1.4 in workers/grid2op.
