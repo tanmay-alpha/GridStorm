@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BranchLoadingDelta, CostBasis } from '../../api/types'
+import type { BranchLoadingDelta, CostBasis, GridstormResult } from '../../api/types'
 import {
   branchChange,
   costComparability,
@@ -12,7 +12,35 @@ import {
   metricUnitLabel,
   orderMetrics,
   topBranchChanges,
+  uncontrolledDifferences,
 } from './compare'
+
+describe('uncontrolledDifferences', () => {
+  const run = (manifest: Record<string, unknown> = {}, solverVersion = '1.16.0', termination = 'optimal') =>
+    ({
+      engine: { name: 'pypsa', version: '1.4.0', formulation: 'lopf' },
+      solver: { name: 'highs', version: solverVersion, termination_condition: termination },
+      manifest: {
+        dataset_sha256: 'aaa',
+        solver_options: { threads: 1, time_limit: 300 },
+        package_versions: { pypsa: '1.4.0', highspy: solverVersion, linopy: '0.10.1' },
+        ...manifest,
+      },
+    }) as unknown as GridstormResult
+
+  it('names each changed run condition once and stays empty for a controlled pair', () => {
+    expect(uncontrolledDifferences(run(), run())).toEqual([])
+    expect(uncontrolledDifferences(run(), run({}, '1.17.0'))).toEqual(['solver (baseline highs 1.16.0, scenario highs 1.17.0)'])
+    expect(uncontrolledDifferences(run(), run({ dataset_sha256: 'bbb' }))).toEqual(['network.nc sha256 (baseline aaa, scenario bbb)'])
+    expect(uncontrolledDifferences(run(), run({ package_versions: { linopy: '0.11.0' } }))).toEqual(['package linopy (baseline 0.10.1, scenario 0.11.0)'])
+    expect(uncontrolledDifferences(run({ dataset_sha256: undefined }), run())).toEqual(['network.nc sha256 (baseline not recorded, scenario aaa)'])
+  })
+  it('ignores a time limit only when both solves were optimal', () => {
+    const shorter = { solver_options: { threads: 1, time_limit: 120 } }
+    expect(uncontrolledDifferences(run(), run(shorter))).toEqual([])
+    expect(uncontrolledDifferences(run(), run(shorter, '1.16.0', 'infeasible'))).toEqual(['solver option time_limit (baseline 300, scenario 120)'])
+  })
+})
 
 describe('metricGroup / deltaTone', () => {
   it('separates physical, economic and total metrics', () => {

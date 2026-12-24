@@ -175,6 +175,37 @@ export function costComparability(
   return { comparable: true, basis: report.cost_basis ?? scenarioBasis, reason: null }
 }
 
+/** Everything besides the scenario that can move a result, as recorded by the run itself. */
+function runConditions(r: GridstormResult): Map<string, unknown> {
+  const { dataset_sha256, solver_options, package_versions } = r.manifest ?? {}
+  const out = new Map<string, unknown>([
+    ['network.nc sha256', dataset_sha256],
+    ['engine', `${r.engine.name} ${r.engine.version} ${r.engine.formulation}`],
+    ['solver', `${r.solver.name} ${r.solver.version}`],
+  ])
+  for (const [k, v] of Object.entries(solver_options ?? {})) out.set(`solver option ${k}`, v)
+  // pypsa and highspy are already the engine and solver versions.
+  for (const [k, v] of Object.entries(package_versions ?? {})) if (k !== 'pypsa' && k !== 'highspy') out.set(`package ${k}`, v)
+  return out
+}
+
+/**
+ * Run conditions that differ between two results, so a change may not be a scenario effect. Same
+ * rules as the server's `uncontrolled_differences` (comparisons.py), for tables built in the browser.
+ */
+export function uncontrolledDifferences(baseline: GridstormResult, scenario: GridstormResult): string[] {
+  const b = runConditions(baseline)
+  const s = runConditions(scenario)
+  if (baseline.solver.termination_condition === 'optimal' && scenario.solver.termination_condition === 'optimal') {
+    // Neither solve reached its time limit, so a different limit changed nothing.
+    b.delete('solver option time_limit')
+    s.delete('solver option time_limit')
+  }
+  return [...new Set([...b.keys(), ...s.keys()])]
+    .filter((k) => b.get(k) !== s.get(k))
+    .map((k) => `${k} (baseline ${b.get(k) ?? 'not recorded'}, scenario ${s.get(k) ?? 'not recorded'})`)
+}
+
 const UNITS: readonly string[] = ['MW', 'MWh', 'MVA', 'kV', '%', 'h', 's', 't', 't/MWh', 'km', 'Ω', 'p.u.']
 const asUnit = (u: string | null): Unit => (u && UNITS.includes(u) ? (u as Unit) : '')
 

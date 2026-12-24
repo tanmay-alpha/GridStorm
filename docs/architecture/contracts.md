@@ -118,6 +118,12 @@ results used to build reports fall back to the catalog basis without rewriting t
 result bytes. Historical stored comparisons are hydrated on read, with a response hash for the
 hydrated representation. Unknown provenance is labelled "cost units (basis unknown)", never EUR.
 
+Comparison `warnings` name every recorded run condition that differs between the two results
+(dataset sha256, engine, solver, solver options, package versions), because such a delta is not
+attributable to the scenario alone. A `time_limit` difference is ignored when both solves are optimal.
+Different horizons, and mitigation changed together with events, are also flagged. The adapter's own
+code version is not compared; each run's manifest records its `git_sha`.
+
 See [the coefficient audit](../research/cost-basis-audit.md).
 
 

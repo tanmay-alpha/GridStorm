@@ -240,8 +240,10 @@ changes, replay and exportable reports."
   (scenario)* cards linking to both runs with their outcomes, then paired KPIs (unserved energy,
   peak load shed, max line loading, congested line count, and total system cost marked *model
   economics*), each as baseline → scenario with Δ.
-- **Warnings**: e.g. when a run's outcome is not `feasible`, its metrics may be empty and the
-  affected deltas are null.
+- **Warnings**: when a run's outcome is not `feasible` (its values are missing, so the affected
+  deltas are null), and when the runs differ in dataset, engine, solver or package versions, so a
+  delta may not be a scenario effect. Re-run both on one deployment to get a controlled pair. The
+  run page's *What changed vs baseline?* table shows the same version warning.
 - **Grid Impact Brief**: scenario versus baseline, derived by fixed rules from both stored results.
 - **Physical impact and network stress**: metric table, Δ = scenario − baseline. Loading
   percentages use **percentage points (pp)**, not relative percent change. Other relative deltas use

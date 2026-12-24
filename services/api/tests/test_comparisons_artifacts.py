@@ -81,6 +81,81 @@ def test_compare_results_carriers_and_branches():
     assert compare_results({**base, "outcome": "infeasible"}, scen)["warnings"]
 
 
+def _solved(**manifest):
+    return {
+        "outcome": "feasible",
+        "engine": {"name": "pypsa", "version": "1.4.0", "formulation": "lopf"},
+        "solver": {"name": "highs", "version": "1.16.0", "termination_condition": "optimal"},
+        "metrics": {"unserved_energy_mwh": 0.0},
+        "manifest": {
+            "dataset_sha256": "a" * 64,
+            "solver_options": {"threads": 1, "random_seed": 0, "time_limit": 300.0},
+            "package_versions": {"pypsa": "1.4.0", "highspy": "1.16.0", "linopy": "0.10.1"},
+            **manifest,
+        },
+    }
+
+
+def test_comparison_flags_everything_that_changed_besides_the_scenario():
+    base = _solved()
+    assert compare_results(base, _solved())["warnings"] == []
+
+    solver = _solved()
+    solver["solver"] = {**solver["solver"], "version": "1.17.0"}
+    cases = {
+        "solver (baseline highs 1.16.0, scenario highs 1.17.0)": solver,
+        f"network.nc sha256 (baseline {'a' * 64}, scenario {'b' * 64})": _solved(
+            dataset_sha256="b" * 64
+        ),
+        "solver option threads (baseline 1, scenario 4)": _solved(
+            solver_options={"threads": 4, "random_seed": 0, "time_limit": 300.0}
+        ),
+        "package linopy (baseline 0.10.1, scenario 0.11.0)": _solved(
+            package_versions={"pypsa": "1.4.0", "highspy": "1.16.0", "linopy": "0.11.0"}
+        ),
+    }
+    for expected, scen in cases.items():
+        (warning,) = compare_results(base, scen)["warnings"]
+        assert expected in warning and "Not a controlled comparison" in warning
+
+    # A time limit that neither optimal solve reached cannot have changed the result.
+    limit = _solved(solver_options={"threads": 1, "random_seed": 0, "time_limit": 120.0})
+    assert compare_results(base, limit)["warnings"] == []
+
+
+def test_infeasible_scenario_is_compared_as_missing_not_zero(client):
+    base = run_job(client, scenario("inf-base"))
+    failed = run_job(client, scenario("inf-scen", assumptions=["fake:infeasible"]))
+    r = client.post(
+        "/api/v1/comparisons", json={"baseline_job_id": base["id"], "scenario_job_id": failed["id"]}
+    )
+    assert r.status_code == 201, r.text
+    rep = r.json()["report"]
+    assert rep["scenario"]["outcome"] == "infeasible"
+    assert any("scenario run outcome is 'infeasible'" in w for w in rep["warnings"])
+    for row in [*rep["metrics"], *rep["carriers"]["generation_by_carrier_mwh"]]:
+        assert row["scenario"] is None and row["delta"] is None, row
+    assert all(b["delta_pct_points"] is None for b in rep["branch_loading"])
+
+
+def test_comparison_flags_mitigation_and_horizon_changes_next_to_events(client):
+    def warnings(base_spec, scen_spec):
+        jobs = [run_job(client, s) for s in (base_spec, scen_spec)]
+        body = {"baseline_job_id": jobs[0]["id"], "scenario_job_id": jobs[1]["id"]}
+        found = client.post("/api/v1/comparisons", json=body).json()["report"]["warnings"]
+        return [w for w in found if "Cost bases" not in w]  # the fixture network declares none
+
+    no_shed = {"load_shedding": {"enabled": False}}
+    base = scenario("ctl-base")
+    assert warnings(base, scenario("ctl-event", demand=1.2)) == []
+    # Changing only the mitigation is a mitigation study: one factor, no warning.
+    assert warnings(base, scenario("ctl-mitigation", mitigation=no_shed)) == []
+    (both,) = warnings(base, scenario("ctl-both", demand=1.2, mitigation=no_shed))
+    assert "mitigation" in both
+    (horizon,) = warnings(base, scenario("ctl-horizon", horizon={"start": 0, "snapshots": 1}))
+    assert "horizon" in horizon
+
+
 def test_comparison_endpoint_and_reports(client):
     base = run_job(client, scenario("cmp-base"))
     stress = run_job(client, scenario("cmp-stress", demand=1.5))

@@ -131,6 +131,10 @@ def test_infeasible_is_completed_with_scientific_outcome(client):
     job = run_job(client, scenario("infeasible", assumptions=["fake:infeasible"]))
     assert job["status"] == "completed" and job["outcome"] == "infeasible"
     assert job["error"] is None
+    result = client.get(f"/api/v1/simulations/{job['id']}/result").json()
+    assert result["metrics"] is None and result["series"] is None and result["assets"] is None
+    metrics = client.get(f"/api/v1/simulations/{job['id']}/metrics").json()
+    assert metrics["outcome"] == "infeasible" and metrics["metrics"] == {}
 
 
 def test_timeout(client_factory):

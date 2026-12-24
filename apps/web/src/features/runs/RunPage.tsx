@@ -289,12 +289,15 @@ const SECTIONS: [string, string][] = [
   ['#evidence', 'Reproduce & download'],
 ]
 
+/** Sections that exist only when the solver returned a dispatch. */
+const SOLVED_SECTIONS = ['#baseline-change', '#dispatch', '#network-state', '#congestion']
+
 /** In-page section links of a completed run (horizontal, scrolls on narrow screens). */
-function OnThisPage() {
+function OnThisPage({ solved }: { solved: boolean }) {
   return (
     <nav aria-label="On this page" className="-mx-3 overflow-x-auto px-3 md:mx-0 md:px-0">
       <ul className="flex w-max gap-1.5 text-xs">
-        {SECTIONS.map(([href, label]) => (
+        {SECTIONS.filter(([href]) => solved || !SOLVED_SECTIONS.includes(href)).map(([href, label]) => (
           <li key={href}>
             <a
               href={href}
@@ -344,16 +347,25 @@ function CompletedRun({
   )
   const outaged = useMemo(() => outagedKeys(result), [result])
   const highlighted = useMemo(() => (baseline.data ? changedBranchKeys(baseline.data, result) : []), [baseline.data, result])
+  const solved = result.outcome === 'feasible'
   return (
     <>
-      <OnThisPage />
+      <OnThisPage solved={solved} />
       {/* First screen: outcome + KPIs next to "what changed vs baseline"; the brief and maps follow. */}
       <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <RunSummary job={job} summary={summary} metrics={result.metrics} basis={basis} result={result} />
+          <RunSummary job={job} summary={summary} metrics={solved ? result.metrics : undefined} basis={basis} result={result} />
           <Diagnostics job={job} result={result} basis={basis} />
         </div>
-        <BaselineChange job={job} result={result} plan={plan} baseline={baseline} network={network.data} guide={guide} />
+        {solved ? (
+          <BaselineChange job={job} result={result} plan={plan} baseline={baseline} network={network.data} guide={guide} />
+        ) : (
+          <Panel title="No impact figures">
+            <p className="text-xs text-warn" data-testid="no-impact-figures">
+              The solver returned no dispatch, so unserved energy, flows and costs are unknown. This is not a zero-impact result.
+            </p>
+          </Panel>
+        )}
       </div>
       <RunResultView
         job={job}

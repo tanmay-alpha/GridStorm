@@ -7,7 +7,7 @@ import { formatNumber } from '../../lib/format'
 import { formatPrice, moneyUnit, resolveCostBasis } from '../../lib/money'
 import { compareUrl, type BaselinePlan } from '../compare/baseline'
 import { CompareWithBaseline } from '../compare/CompareWithBaseline'
-import { costComparability, formatMetricDelta, formatMetricValue, metricGroup, metricLabel, metricUnitLabel } from '../compare/compare'
+import { costComparability, formatMetricDelta, formatMetricValue, metricGroup, metricLabel, metricUnitLabel, uncontrolledDifferences } from '../compare/compare'
 import type { HeadlineFact } from './result'
 import { costBasisTexts, horizonLabel, resultMetricRows } from './result'
 
@@ -128,8 +128,14 @@ export function ChangeTable({
   const bBasis = resolveCostBasis(baseline, network)
   const sBasis = resolveCostBasis(scenario, network)
   const costs = costComparability({}, bBasis, sBasis)
+  const differences = uncontrolledDifferences(baseline, scenario)
   return (
     <div className="flex flex-col gap-1">
+      {differences.length > 0 && (
+        <p role="note" className="break-words rounded border border-warn/40 bg-warn-soft px-2 py-1 text-xs text-warn" data-testid="uncontrolled-comparison">
+          Not a controlled comparison, the runs differ in: {differences.join('; ')}. The changes below may not be an effect of the scenario.
+        </p>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full text-xs" aria-label={caption} data-testid="change-table">
           <thead className="text-left text-fg-subtle">

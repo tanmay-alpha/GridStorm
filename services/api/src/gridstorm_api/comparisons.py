@@ -20,13 +20,21 @@ from .jobs.service import iso
 COMPARISON_SCHEMA = "gridstorm-comparison/1.0"
 JOB_REPORT_SCHEMA = "gridstorm-run-report/1.0"
 
-COMPARISON_ASSUMPTIONS = [
-    "Deltas are scenario minus baseline, computed from the stored gridstorm-result documents.",
-    "Both runs use the same network dataset; differences reflect the scenario specification only "
-    "within the stated model assumptions of each run.",
+DELTA_ASSUMPTION = (
+    "Deltas are scenario minus baseline, computed from the stored gridstorm-result documents."
+)
+CONTROLLED_ASSUMPTION = (
+    "Both runs use the same network dataset, engine, solver and package versions; differences "
+    "reflect the scenario specification only within the stated model assumptions of each run."
+)
+UNCONTROLLED_ASSUMPTION = (
+    "The runs differ in dataset, engine, solver or package versions (see warnings); differences "
+    "cannot be attributed to the scenario specification alone."
+)
+MODEL_OUTPUT_ASSUMPTION = (
     "Results are model outputs (provenance: modeled); deltas are provenance: calculated. They are "
-    "not observations or predictions of real grid behaviour.",
-]
+    "not observations or predictions of real grid behaviour."
+)
 
 _UNITS = (
     ("_mwh", "MWh"),
@@ -121,8 +129,65 @@ def legacy_report_cost_basis(
     return resolved
 
 
+def _run_conditions(result: dict[str, Any]) -> dict[str, Any]:
+    """Everything besides the scenario that can move a result, as recorded by the run itself."""
+    engine, solver = result.get("engine") or {}, result.get("solver") or {}
+    manifest = result.get("manifest") or {}
+    out = {
+        "network.nc sha256": manifest.get("dataset_sha256"),
+        "engine": " ".join(str(engine.get(k)) for k in ("name", "version", "formulation")),
+        "solver": " ".join(str(solver.get(k)) for k in ("name", "version")),
+    }
+    for key, value in (manifest.get("solver_options") or {}).items():
+        out[f"solver option {key}"] = value
+    for key, value in (manifest.get("package_versions") or {}).items():
+        if key not in ("pypsa", "highspy"):  # already the engine and solver versions
+            out[f"package {key}"] = value
+    return out
+
+
+def uncontrolled_differences(baseline: dict[str, Any], scenario: dict[str, Any]) -> list[str]:
+    """Run conditions that differ between two results, so a delta may not be a scenario effect."""
+    b, s = _run_conditions(baseline), _run_conditions(scenario)
+    if all(
+        (r.get("solver") or {}).get("termination_condition") == "optimal"
+        for r in (baseline, scenario)
+    ):
+        # Neither solve reached its time limit, so a different limit changed nothing.
+        b.pop("solver option time_limit", None)
+        s.pop("solver option time_limit", None)
+    return [
+        f"{key} (baseline {b.get(key, 'not recorded')}, scenario {s.get(key, 'not recorded')})"
+        for key in dict.fromkeys([*b, *s])
+        if b.get(key) != s.get(key)
+    ]
+
+
+def specification_warnings(baseline: dict[str, Any], scenario: dict[str, Any]) -> list[str]:
+    """Scenario settings that changed next to the events (one changed factor is the study)."""
+    warnings = []
+    if baseline.get("horizon") != scenario.get("horizon"):
+        warnings.append(
+            "The runs cover different horizons: energy and cost totals are not like for like."
+        )
+    if baseline.get("events") != scenario.get("events") and baseline.get(
+        "mitigation"
+    ) != scenario.get("mitigation"):
+        warnings.append(
+            "Both the events and the mitigation settings differ: the deltas combine the two "
+            "effects."
+        )
+    return warnings
+
+
 def compare_results(baseline: dict[str, Any], scenario: dict[str, Any]) -> dict[str, Any]:
     warnings: list[str] = []
+    differences = uncontrolled_differences(baseline, scenario)
+    if differences:
+        warnings.append(
+            f"Not a controlled comparison, the runs differ in: {'; '.join(differences)}. Re-run "
+            'both with "reuse": false on one deployment before attributing a delta to the scenario.'
+        )
     for label, res in (("baseline", baseline), ("scenario", scenario)):
         if res.get("outcome") != "feasible":
             warnings.append(
@@ -240,7 +305,14 @@ def build_comparison_report(
     git_sha: str | None,
 ) -> dict[str, Any]:
     body = compare_results(baseline, scenario)
-    assumptions = list(COMPARISON_ASSUMPTIONS)
+    body["warnings"] += specification_warnings(baseline_job.spec or {}, scenario_job.spec or {})
+    assumptions = [
+        DELTA_ASSUMPTION,
+        UNCONTROLLED_ASSUMPTION
+        if uncontrolled_differences(baseline, scenario)
+        else CONTROLLED_ASSUMPTION,
+        MODEL_OUTPUT_ASSUMPTION,
+    ]
     for res in (baseline, scenario):
         for a in res.get("assumptions") or []:
             if a not in assumptions:

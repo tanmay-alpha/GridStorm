@@ -89,6 +89,30 @@ describe('Compare page', () => {
     expect(table.textContent).not.toMatch(/\bEUR\b/)
     expect(screen.getByTestId('paired-kpis').querySelector('[data-metric="total_system_cost_eur"]')).toHaveTextContent('Δ withheld')
   })
+  it('renders a comparison with an infeasible run: missing values, no crash on null result sections', async () => {
+    const nulls = { outcome: 'infeasible', snapshots: ['now'], snapshot_weightings_h: [1], metrics: null, series: null, assets: null, assumptions: [], warnings: [], engine: { name: 'pypsa', version: '1', formulation: 'lopf' }, solver: {} }
+    const body = {
+      ...comparison,
+      report: {
+        ...report,
+        scenario: { ...report.scenario, outcome: 'infeasible' },
+        metrics: [{ metric: 'unserved_energy_mwh', unit: 'MWh', baseline: 0, scenario: null, delta: null, delta_pct: null }],
+        branch_loading: [{ component: 'line', id: '1', baseline_max_loading_pct: 60, scenario_max_loading_pct: null, delta_pct_points: null, baseline_outaged: false, scenario_outaged: null }],
+        warnings: ["scenario run outcome is 'infeasible': its metrics/series may be empty; affected deltas are null"],
+      },
+    }
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+      const path = new URL(input, 'http://localhost').pathname
+      const data = path.endsWith('/result') ? nulls : path.endsWith('/comparisons/comparison') ? body : path.endsWith('/simulations') ? { items: [baseline, scenario] } : { items: [] }
+      return new Response(JSON.stringify(data), { status: 200 })
+    }))
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={['/compare?comparison=comparison']}><ComparePage /></MemoryRouter>
+    </QueryClientProvider>)
+    expect(await screen.findByText(/Infeasible: no dispatch meets demand/)).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent("outcome is 'infeasible'")
+    expect(screen.getByTestId('paired-kpis').querySelector('[data-metric="unserved_energy_mwh"]')).toHaveTextContent('Δ —')
+  })
   it('creates the comparison on arrival from the one-click baseline link (auto=1) and keeps the guide', async () => {
     const post = setup(false, { url: '/compare?a=base&b=crisis&auto=1&guide=1' })
     expect(await screen.findByRole('table', { name: 'Metric deltas: physical and security' })).toBeInTheDocument()

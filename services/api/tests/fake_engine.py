@@ -62,7 +62,7 @@ def main() -> int:
     load = 100.0 * mult
     n = scenario.horizon.snapshots
     metrics = (
-        {}
+        None  # gridstorm-result/1.0: metrics, series and assets are null unless feasible
         if infeasible
         else {
             "total_load_mwh": load * n,
@@ -105,11 +105,11 @@ def main() -> int:
         "snapshots": [] if infeasible else [f"2020-01-01T{h:02d}:00:00" for h in range(n)],
         "snapshot_weightings_h": [] if infeasible else [1.0] * n,
         "metrics": metrics,
-        "series": {},
-        "assets": {
-            "lines": []
-            if infeasible
-            else [
+        "series": None if infeasible else {},
+        "assets": None
+        if infeasible
+        else {
+            "lines": [
                 {
                     "id": "l0",
                     "s_nom_mva": 200.0,
@@ -118,9 +118,7 @@ def main() -> int:
                     "loading_pct": [40.0 * mult] * n,
                 },
             ],
-            "transformers": []
-            if infeasible
-            else [
+            "transformers": [
                 {
                     "id": "l0",
                     "s_nom_mva": 100.0,

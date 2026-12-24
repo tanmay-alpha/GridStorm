@@ -149,6 +149,10 @@ export function dataSeriesQuery(p: DataSeriesParams): Query {
   }
 }
 
+type NullableSections<R extends GridstormResult> = Omit<R, 'metrics' | 'series' | 'assets'> & {
+  [K in 'metrics' | 'series' | 'assets']: R[K] | null
+}
+
 const v1 = '/api/v1'
 const enc = encodeURIComponent
 
@@ -184,8 +188,11 @@ export const api = {
   recomputeSimulation: (id: string) => request<Job>(`${v1}/simulations/${enc(id)}/recompute`, { method: 'POST' }),
   simulationMetrics: (id: string, s?: AbortSignal) =>
     request<MetricsResponse>(`${v1}/simulations/${enc(id)}/metrics`, { signal: s }),
-  simulationResult: (id: string, s?: AbortSignal) =>
-    request<GridstormResult>(`${v1}/simulations/${enc(id)}/result`, { signal: s }),
+  /** The contract sends `metrics`, `series` and `assets` as null unless feasible; here they become empty, so every value reads as missing. */
+  simulationResult: async (id: string, s?: AbortSignal): Promise<GridstormResult> => {
+    const r = await request<NullableSections<GridstormResult>>(`${v1}/simulations/${enc(id)}/result`, { signal: s })
+    return { ...r, metrics: r.metrics ?? {}, series: r.series ?? {}, assets: r.assets ?? {} }
+  },
   simulationArtifacts: (id: string, s?: AbortSignal) =>
     request<StoredArtifact[] | Page<StoredArtifact> | { items: StoredArtifact[] }>(
       `${v1}/simulations/${enc(id)}/artifacts`,

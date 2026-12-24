@@ -170,6 +170,38 @@ describe('RunPage — completed run (real IEEE 14 gen-1 outage result)', () => {
     solver: outage.solver, error: null, result_sha256: 'abc', created_at: '2026-11-15T00:00:00Z', finished_at: '2026-11-15T00:01:00Z',
   }
 
+  it('shows an infeasible run as "no result", never as zero impact, and keeps its evidence', async () => {
+    // gridstorm-result/1.0: metrics, series and assets are null unless the outcome is feasible.
+    const solver = { ...outage.solver, status: 'warning', termination_condition: 'infeasible', objective_eur: null }
+    const infeasible = { ...outage, outcome: 'infeasible', solver, metrics: null, series: null, assets: null }
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+      const path = new URL(input, 'http://localhost').pathname
+      const ok = (data: unknown) => new Response(JSON.stringify(data), { status: 200 })
+      if (path === '/api/v1/simulations/run-1') return ok({ ...job, outcome: 'infeasible', solver })
+      if (path === '/api/v1/simulations/run-1/result') return ok(infeasible)
+      return ok({ items: [] })
+    }))
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ThemeProvider>
+          <MemoryRouter initialEntries={['/runs/run-1']}>
+            <Routes>
+              <Route path="/runs/:id" element={<RunPage />} />
+            </Routes>
+          </MemoryRouter>
+        </ThemeProvider>
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByTestId('outcome-headline')).toHaveTextContent('Infeasible')
+    expect(screen.getByTestId('no-impact-figures')).toHaveTextContent('not a zero-impact result')
+    expect(screen.queryByTestId('metrics')).not.toBeInTheDocument()
+    expect(screen.queryByText('network map')).not.toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/\b0 (MWh|branches)|all demand served/i)
+    // Which dataset and engine produced the infeasible outcome stays inspectable.
+    expect(screen.getByTestId('dataset-sources')).toHaveTextContent(outage.manifest.dataset_sha256)
+    expect(screen.getByTestId('reproducibility')).toHaveTextContent(`pypsa ${outage.engine.version}`)
+  })
+
   it('answers what happened above the details: outcome, facts in the cost basis, brief, guide; no EUR, no `now`', async () => {
     vi.stubGlobal('fetch', vi.fn(async (input: string) => {
       const path = new URL(input, 'http://localhost').pathname
@@ -242,6 +274,29 @@ describe('RunPage — completed run (real IEEE 14 gen-1 outage result)', () => {
       </QueryClientProvider>,
     )
   }
+
+  it.each([
+    ['an older solver', '1.15.0'],
+    ['the same solver', outage.solver.version],
+  ])('compares with a baseline solved by %s and warns only when the versions differ', async (_label, version) => {
+    const base = read('pglib-case14-ieee-baseline')
+    const baseline = { ...base, cost_basis: PGLIB, solver: { ...base.solver, version } }
+    const spec = { schema_version: 'stormspec/1.0', id: 'pglib-case14-ieee-baseline', dataset: { network_id: job.network_id }, horizon: { start: 0, snapshots: 1 }, events: [] }
+    const preset = { id: spec.id, hash: base.scenario_hash, spec, preset: true, network_id: job.network_id }
+    const baseJob = { ...job, id: 'base-1', scenario_id: spec.id, scenario_hash: base.scenario_hash }
+    renderRun(outage, job, (path) => {
+      const ok = (data: unknown) => new Response(JSON.stringify(data), { status: 200 })
+      if (path === '/api/v1/scenarios') return ok({ items: [preset] })
+      if (path === '/api/v1/simulations') return ok({ items: [baseJob, job] })
+      if (path === '/api/v1/simulations/base-1/result') return ok(baseline)
+      return null
+    })
+    const table = await screen.findByTestId('change-table', undefined, { timeout: 7_000 })
+    expect(table.querySelector('[data-metric="unserved_energy_mwh"]')).toHaveTextContent('+200 MWh')
+    const warning = screen.queryByTestId('uncontrolled-comparison')
+    if (version === outage.solver.version) expect(warning).not.toBeInTheDocument()
+    else expect(warning).toHaveTextContent(`solver (baseline highs 1.15.0, scenario highs ${outage.solver.version})`)
+  })
 
   it('keeps the time-series charts for a multi-snapshot result (SciGRID 24 h)', async () => {
     const scigrid = read('scigrid-de-baseline')

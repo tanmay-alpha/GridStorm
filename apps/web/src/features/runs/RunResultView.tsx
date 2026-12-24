@@ -144,12 +144,14 @@ export function RunResultView({
   const texts = useMemo(() => costBasisTexts(result, basis), [result, basis])
 
   const single = isSinglePeriod(result)
+  // Without a solved dispatch there are no flows or loadings; zero counts and an empty map would misread as "no impact".
+  const solved = result.outcome === 'feasible'
 
   return (
     <>
       <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         {brief}
-        {single ? (
+        {!solved ? null : single ? (
           <Panel title="Dispatch, load shedding and prices" id="dispatch" description="Single-period result: the values of its one snapshot.">
             <SinglePeriodSummary result={result} basis={basis} carrierColors={carrierColors} />
           </Panel>
@@ -160,7 +162,7 @@ export function RunResultView({
         )}
       </div>
 
-      <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      {solved && <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Panel
           title="Network state"
           id="network-state"
@@ -216,9 +218,9 @@ export function RunResultView({
             onRowClick={(r) => setSelected({ kind: r.kind, id: r.id })}
           />
         </Panel>
-      </div>
+      </div>}
 
-      {!single && (
+      {solved && !single && (
         <div className={cn('grid gap-3', hasStorage && hasPrices ? 'md:grid-cols-2 xl:grid-cols-3' : hasStorage || hasPrices ? 'md:grid-cols-2' : '')}>
           <Panel title="Load shedding" description="Load shed [MW] per snapshot.">
             {hasShed ? (
@@ -246,10 +248,10 @@ export function RunResultView({
           )}
         </div>
       )}
-      <Disclosure summary={`Generator dispatch (${gens.length} generators)`} testId="generators-details">
+      {solved && <Disclosure summary={`Generator dispatch (${gens.length} generators)`} testId="generators-details">
         <p className="mb-2 text-xs text-fg-muted">Energy over the horizon; “at limit” = output equals available capacity.</p>
         <DataTable columns={generatorColumns} rows={gens} rowKey={(r) => r.id} caption="Generator dispatch summary" initialSort={{ key: 'energy', dir: 'desc' }} pageSize={15} />
-      </Disclosure>
+      </Disclosure>}
 
       <section aria-labelledby="evidence-h" id="evidence" className="flex flex-col gap-3 pt-2">
         <div>
