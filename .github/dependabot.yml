@@ -36,6 +36,9 @@ updates:
         update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: grid2op
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # Grid2Op's power-flow backend: changes the committed operation traces; pinned <1.4 in workers/grid2op.
+      - dependency-name: lightsim2grid
+        update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: linopy
         update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: highspy
