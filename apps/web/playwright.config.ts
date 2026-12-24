@@ -21,7 +21,7 @@ export default defineConfig({
   webServer: {
     command: `npm run preview -- --host 127.0.0.1 --port ${port}`,
     url: baseURL,
-    // CI starts `npm run preview` itself before `npm run e2e`; reuse it rather than fail on the busy port.
+    // Starts the preview in CI and locally; reuses one you already run on this port (e.g. a manual preview).
     reuseExistingServer: true,
     // Real local backend: cd services/api && uv run uvicorn gridstorm_api.main:app --port 8130
     env: { GRIDSTORM_API_PROXY: process.env.GRIDSTORM_API_PROXY ?? 'http://127.0.0.1:8130' },

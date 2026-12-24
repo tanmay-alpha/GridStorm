@@ -162,18 +162,19 @@ jobs:
         name: Build web and run Playwright against vite preview
         working-directory: apps/web
         # Same-origin: the vite preview proxy forwards /api to the local API, so no CORS is involved.
+        # Playwright's webServer (playwright.config.ts) starts `vite preview` on 127.0.0.1:4173 and
+        # waits for it. Starting a second preview here broke with Vite 8.4, which refuses to start
+        # when another preview of the same project is running.
         env:
           GRIDSTORM_API_PROXY: http://127.0.0.1:8000
         run: |
           npm ci
           npx playwright install --with-deps chromium
           npm run build
-          nohup npm run preview > "$RUNNER_TEMP/preview.log" 2>&1 &
-          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npm run e2e
       - if: failure() && steps.specs.outputs.present == 'true'
         name: Server logs
-        run: cat "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/preview.log" || true
+        run: cat "$RUNNER_TEMP/api.log" || true
       - if: failure() && steps.specs.outputs.present == 'true'
         name: Upload Playwright traces and failure screenshots
         uses: actions/upload-artifact@v7
