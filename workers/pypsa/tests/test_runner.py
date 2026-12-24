@@ -246,6 +246,92 @@ def test_pglib_setpoints_released_and_generator_outage_sheds_expected_energy():
     assert out["metrics"]["unserved_energy_mwh"] == pytest.approx(expected, abs=1e-3)
 
 
+def test_case14_presets_are_a_controlled_pair():
+    """Only the gen-1 outage differs; dataset, engine and solver settings are identical."""
+    specs = [
+        stormspec.load_scenario(stormspec.PRESETS_DIR / f"{P14}-{name}.yaml")
+        for name in ("baseline", "gen-1-outage")
+    ]
+    wording = {"id", "name", "description", "assumptions"}
+    base_spec, out_spec = (s.model_dump(mode="json", exclude=wording) for s in specs)
+    assert base_spec.pop("events") == []
+    assert out_spec.pop("events") == [
+        {"type": "generator_outage", "asset_id": "gen-1", "window": None}
+    ]
+    assert base_spec == out_spec
+    assert base_spec["dataset"]["sha256"] is not None
+
+    base, out = (run_scenario(s, network_dir(P14)) for s in specs)
+    for key in ("dataset_sha256", "engine_version", "solver_version", "solver_options"):
+        assert base["manifest"][key] == out["manifest"][key], key
+    assert base["manifest"]["package_versions"] == out["manifest"]["package_versions"]
+    # MW/MWh by hand: 259 MW demand for 1 h; gen-1 has 340 MW, gen-2 59 MW, the rest none.
+    assert base["metrics"]["unserved_energy_mwh"] == pytest.approx(0.0, abs=TOL_MW)
+    assert out["metrics"]["unserved_energy_mwh"] == pytest.approx(259.0 - 59.0, abs=TOL_MW)
+    for res in (base, out):
+        assert res["metrics"]["total_load_mwh"] == pytest.approx(259.0, abs=TOL_MW)
+        assert res["metrics"]["balance_residual_max_mw"] < TOL_MW
+    assert [g["id"] for g in out["assets"]["generators"] if g["outaged"]] == ["gen-1"]
+    assert not any(g["outaged"] for g in base["assets"]["generators"])
+
+
+@pytest.mark.parametrize(
+    ("events", "overrides", "code"),
+    [
+        ([{"type": "generator_outage", "asset_id": "gen-99"}], {}, "unknown_asset"),
+        ([], {"dataset": {"network_id": P14, "sha256": "0" * 64}}, "dataset_mismatch"),
+        ([], {"dataset": {"network_id": AC, "sha256": None}}, "network_mismatch"),
+        (
+            [],
+            {"execution": {"engine": "pypsa", "formulation": "ac_pf", "solver": "highs"}},
+            "unsupported_operation",
+        ),
+        (
+            [{"type": "generator_outage", "asset_id": "gen-1", "window": {"start": 0, "end": 2}}],
+            {},
+            "window_out_of_range",
+        ),
+    ],
+)
+def test_case14_invalid_requests_are_rejected_before_solving(events, overrides, code):
+    stages: list[str] = []
+    with pytest.raises(ScenarioRejected) as ei:
+        run_scenario(
+            scenario(P14, 1, events, sid="p14-bad", **overrides),
+            network_dir(P14),
+            progress=stages.append,
+        )
+    assert ei.value.code == code
+    assert "solving" not in stages
+
+
+def test_case14_duplicate_outage_warns_and_changes_nothing():
+    outage = {"type": "generator_outage", "asset_id": "gen-1"}
+    once, twice = (
+        run_scenario(scenario(P14, 1, [outage] * k, sid="p14-dup"), network_dir(P14))
+        for k in (1, 2)
+    )
+    assert twice["metrics"] == once["metrics"]
+    assert any(w.startswith("duplicate_outage") for w in twice["warnings"])
+
+
+def test_case14_outage_without_shedding_is_infeasible_not_zero_impact():
+    jsonschema = pytest.importorskip("jsonschema")
+    res = run_scenario(
+        scenario(
+            P14,
+            1,
+            [{"type": "generator_outage", "asset_id": "gen-1"}],
+            sid="p14-infeasible",
+            mitigation={"load_shedding": {"enabled": False}},
+        ),
+        network_dir(P14),
+    )
+    assert res["outcome"] == "infeasible"
+    assert res["metrics"] is None and res["series"] is None and res["assets"] is None
+    jsonschema.validate(res, json.loads(RESULT_SCHEMA.read_text(encoding="utf-8")))
+
+
 # --------------------------------------------------------------------------- storage (scigrid-de)
 
 

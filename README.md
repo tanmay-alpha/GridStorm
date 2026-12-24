@@ -292,28 +292,65 @@ Full instructions, environment variables and the per-component table:
 
 ## Example experiment
 
-Run the IEEE 14-bus generator outage against a local API and read the metrics
-(`jq` optional):
+Shortest working demo: solve the IEEE 14-bus baseline and the generator-1 outage on a local API,
+then compare them. The two presets pin the same dataset, engine and solver settings; only the event
+differs. With the API from the previous section running, in a second terminal:
 
 ```bash
-API=http://127.0.0.1:8000
-JOB=$(curl -s -X POST "$API/api/v1/simulations" \
-  -H 'content-type: application/json' \
-  -d '{"scenario_id": "pglib-case14-ieee-gen-1-outage"}' | jq -r .id)
-sleep 10   # queued → loading_network → … → done
-curl -s "$API/api/v1/simulations/$JOB" | jq '{status, outcome, execution_mode, solver}'
-curl -s "$API/api/v1/simulations/$JOB/metrics" | jq '.metrics | {total_load_mwh, unserved_energy_mwh, total_system_cost_eur}'
+cd services/api
+uv run python - <<'EOF'
+import json, time, urllib.request
+
+def call(path, body=None):
+    data = json.dumps(body).encode() if body else None
+    req = urllib.request.Request("http://127.0.0.1:8000/api/v1/" + path, data, {"content-type": "application/json"})
+    return json.load(urllib.request.urlopen(req))
+
+def run(preset):
+    job = call("simulations", {"scenario_id": preset})
+    while job["status"] in ("queued", "running"):
+        time.sleep(1)
+        job = call("simulations/" + job["id"])
+    print(preset, job["status"], job["outcome"])
+    return job["id"]
+
+base, outage = run("pglib-case14-ieee-baseline"), run("pglib-case14-ieee-gen-1-outage")
+report = call("comparisons", {"baseline_job_id": base, "scenario_job_id": outage})["report"]
+for m in report["metrics"]:
+    if m["metric"] in ("unserved_energy_mwh", "max_line_loading_pct", "total_system_cost_eur"):
+        print(m["metric"], m["baseline"], "->", m["scenario"], m["unit"])
+result = call(f"simulations/{outage}/result")
+print("out of service:", [g["id"] for g in result["assets"]["generators"] if g["outaged"]])
+print("warnings:", report["warnings"])
+print("dataset sha256:", result["manifest"]["dataset_sha256"])
+print("versions:", result["manifest"]["package_versions"])
+EOF
 ```
 
-Expected: `completed`, `feasible`, `live`, HiGHS `optimal`; 259 MWh load, 200 MWh unserved, and an
-objective of about 2 001 373 in PGLib cost units (the legacy `_eur` field name does not assert a
-currency). Posting `{"scenario_id": "observed-dunkelflaute-2015-01-20"}` instead returns the
-precomputed SciGRID-DE result (`execution_mode: precomputed`, 2 721.0 MWh unserved).
+Expected: both runs `completed feasible`, `gen-1` out of service, no warnings, and:
+
+| Metric | Baseline | gen-1 outage | Unit |
+|---|---|---|---|
+| Unserved energy | 0 | 200 | MWh (259 MWh demand − 59 MW × 1 h left on `gen-2`) |
+| Max line loading | 60.66 | 8.83 | % (lower because less power flows, not because the grid is safer) |
+| Objective | 2 051.53 | 2 001 372.90 | PGLib cost units (the `_eur` field name does not assert a currency) |
+
+- A comparison warns when the runs differ in dataset, engine, solver or package versions. An
+  infeasible run has no metrics at all: its values are missing, never 0.
+- Where to look: presets `packages/stormspec/presets/pglib-case14-ieee-*.yaml` → validation
+  `packages/stormspec/src/stormspec/validation.py` → API `services/api/src/gridstorm_api/validation.py`
+  and `jobs/worker.py` → solve and manifest `workers/pypsa/src/gridstorm_pypsa/runner.py` → comparison
+  `services/api/src/gridstorm_api/comparisons.py` → map `apps/web/src/features/compare/ComparePage.tsx`.
+- These are DC-linearised model results on a benchmark case. They say nothing about the reliability
+  of a real grid (see [limitations](#known-limitations)).
+
+Posting `{"scenario_id": "observed-dunkelflaute-2015-01-20"}` instead returns the precomputed
+SciGRID-DE result (`execution_mode: precomputed`, 2 721.0 MWh unserved).
 
 Read a week of the observed German load forecast from the Data Observatory:
 
 ```bash
-curl -s "$API/api/v1/data/catalog/opsd-de-load-forecast/series" | jq '{start_utc, end_utc, resolution, points, missing}'
+curl -s "http://127.0.0.1:8000/api/v1/data/catalog/opsd-de-load-forecast/series" | jq '{start_utc, end_utc, resolution, points, missing}'
 ```
 
 Regenerate the StormBench reference cases and compare them with the committed artifacts, as the
@@ -338,7 +375,7 @@ On Windows, run these in Git Bash and make sure `python3` is a real interpreter 
 
 Locally: `bash scripts/test_all.sh` runs every component's tests in its own environment (same
 marker selection as CI; 17 components, 950 tests on 2026-11-19); in `apps/web`, `npm run typecheck`,
-`npm run lint`, `npm test` (427 tests), `npm run e2e`. The e2e specs need a local API (see
+`npm run lint`, `npm test` (433 tests), `npm run e2e`. The e2e specs need a local API (see
 [local development](docs/deployment/local-development.md#execution-modes-and-diagnostics)); their
 screenshots go to the git-ignored `test-results/`, and the dated evidence under
 `docs/audit/screenshots/` is rewritten only with `GRIDSTORM_WRITE_EVIDENCE=1`. Details: [CI](docs/deployment/ci.md).

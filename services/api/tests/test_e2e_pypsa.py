@@ -1,5 +1,5 @@
-"""End-to-end: the API runs the real ``python -m gridstorm_pypsa run`` on the committed
-``ac-dc-meshed`` dataset with the committed presets, then compares two real results."""
+"""End-to-end: the API runs the real ``python -m gridstorm_pypsa run`` on committed datasets
+(``ac-dc-meshed``, ``pglib-case14-ieee``) with the committed presets, then compares two results."""
 
 from __future__ import annotations
 
@@ -46,6 +46,43 @@ def real_client(client_factory):
         job_timeout_s=300.0,
         job_memory_mb=1500,
     )
+
+
+def test_case14_baseline_and_generator_outage(real_client):
+    """The README demo: same dataset, engine and solver; only the gen-1 outage differs."""
+    client = real_client
+    jobs = []
+    for sid in ("pglib-case14-ieee-baseline", "pglib-case14-ieee-gen-1-outage"):
+        r = client.post("/api/v1/simulations", json={"scenario_id": sid})
+        assert r.status_code == 202, r.text
+        jobs.append(wait_job(client, r.json()["id"], timeout=300))
+        assert (jobs[-1]["status"], jobs[-1]["outcome"]) == ("completed", "feasible"), jobs[-1]
+
+    r = client.post(
+        "/api/v1/comparisons",
+        json={"baseline_job_id": jobs[0]["id"], "scenario_job_id": jobs[1]["id"]},
+    )
+    assert r.status_code == 201, r.text
+    report = r.json()["report"]
+    assert report["warnings"] == []  # controlled: nothing but the event changed
+    m = {row["metric"]: row for row in report["metrics"]}
+    for metric, unit, base, scen in (
+        ("total_load_mwh", "MWh", 259.0, 259.0),
+        ("unserved_energy_mwh", "MWh", 0.0, 200.0),
+        ("peak_load_shed_mw", "MW", 0.0, 200.0),
+        ("max_line_loading_pct", "%", 60.656764, 8.827726),
+        ("total_system_cost_eur", "PGLib cost units", 2051.526309, 2001372.900146),
+    ):
+        assert m[metric]["unit"] == unit
+        assert m[metric]["baseline"] == pytest.approx(base, rel=1e-4, abs=1e-3), metric
+        assert m[metric]["scenario"] == pytest.approx(scen, rel=1e-4, abs=1e-3), metric
+
+    repro = report["reproducibility"]
+    manifests = [repro[k]["execution_manifest"] for k in ("baseline", "scenario")]
+    for key in ("dataset_sha256", "engine_version", "solver_version", "package_versions"):
+        assert manifests[0][key] and manifests[0][key] == manifests[1][key], key
+    result = client.get(f"/api/v1/simulations/{jobs[1]['id']}/result").json()
+    assert [g["id"] for g in result["assets"]["generators"] if g["outaged"]] == ["gen-1"]
 
 
 def test_real_pypsa_run_and_comparison(real_client):

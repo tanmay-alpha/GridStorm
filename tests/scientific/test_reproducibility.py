@@ -1,4 +1,4 @@
-"""Two real HiGHS reruns; opt in with ``-m slow`` (no network access)."""
+"""Real HiGHS reruns of small presets; opt in with ``-m slow`` (no network access)."""
 
 import json
 
@@ -11,7 +11,10 @@ from paths import ARTIFACTS, NETWORKS, PRESETS
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("preset", ["ac-dc-meshed-baseline", "pglib-case14-ieee-baseline"])
+@pytest.mark.parametrize(
+    "preset",
+    ["ac-dc-meshed-baseline", "pglib-case14-ieee-baseline", "pglib-case14-ieee-gen-1-outage"],
+)
 def test_reproduce_small_preset(preset):
     scenario = stormspec.load_scenario(PRESETS / f"{preset}.yaml")
     committed = load(ARTIFACTS / f"{preset}.json")["payload"]
