@@ -117,7 +117,11 @@ function TripleView({
 }) {
   const [baseline, crisis, mitigation] = cols
   const network = useNetwork(networkId)
-  const spec = useScenario(crisis.result.scenario_id, true)
+  // A job's scenario_id is not a record id (an edited preset keeps the preset's id), and a preset can
+  // change after a run: describe the crisis settings only from the record whose hash was solved.
+  const recordId = crisis.source.kind === 'job' ? (crisis.source.job.scenario_record_id ?? null) : crisis.result.scenario_id
+  const record = useScenario(recordId, recordId !== null).data
+  const spec = record && record.hash === crisis.result.scenario_hash ? record.spec : null
   const storage = useAssetTable(networkId, 'storage_units', (crisis.result.assets.storage_units?.length ?? 0) > 0)
   const basis = resolveCostBasis(crisis.result, network.data)
   const bases = {
@@ -135,10 +139,10 @@ function TripleView({
         mitigation: mitigation.result,
         mitigationLabel: effectName,
         network: network.data,
-        scenario: spec.data?.spec ?? null,
+        scenario: spec,
         storageUnits: storage.data ?? null,
       }),
-    [baseline.result, crisis.result, mitigation.result, effectName, network.data, spec.data, storage.data],
+    [baseline.result, crisis.result, mitigation.result, effectName, network.data, spec, storage.data],
   )
   const verdict = brief.statements.find((s) => s.id === 'mitigation')
   const values = useMemo(() => {
