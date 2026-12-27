@@ -60,8 +60,8 @@ This README describes GridStorm 3.3, deployed on 2026-11-17 (web and API built f
 see TODO G33-07 for the production checks), plus the 3.4 completion pass of 2026-11-19 (TODO
 G34-01…04): every local gate re-run green, lint warnings removed, and e2e runs no longer overwrite
 the committed audit screenshots, and 3.5 of 2026-12-24 (TODO G35-01…05): in-app onboarding for
-newcomers ([below](#help-for-newcomers)). 3.4 and 3.5 change only the web app; the API still runs
-`565aea3`.
+newcomers ([below](#help-for-newcomers)). The commit the API runs now is the `git_sha` in
+[`/health`](https://gridstorm-api.onrender.com/health).
 
 ## Guided demonstration
 
