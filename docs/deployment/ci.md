@@ -11,9 +11,9 @@ Workflows live in `.github/workflows/`. All Python components are independent uv
 | `python` (matrix) | `uv sync --locked`; `ruff check` + `ruff format --check` (ruff 0.14.0, component's own `[tool.ruff]` config); `pytest -m "not slow and not network and not docker"` (exit code 5 = no tests collected → warning, not failure); `pip-audit` on the exported lock. | yes, except pip-audit (warning) |
 | `scripts` | ruff + shellcheck on `scripts/`, self-test of `scripts/compare_artifacts.py`. | yes |
 | `web` | `apps/web`: `npm ci`, `lint`, `typecheck`, `test` (vitest), `build`; `npm audit --omit=dev` (warning only). | yes, except audit |
-| `e2e` | Only if `apps/web/playwright.config.*` and `*.spec.ts`/`*.e2e.ts` exist: starts the API (`uvicorn gridstorm_api.main:app` on :8000), builds the web app with `VITE_API_BASE_URL=http://127.0.0.1:8000`, serves it with `vite preview` (:4173), runs `npm run e2e`. | not on PRs (`continue-on-error`) |
-| `api-container` | Builds `services/api/Dockerfile` (context = repo root), runs it with `PORT=8000`, requires `/health` and `/api/v1/networks` to return 2xx and prints `/ready` (which may honestly report a missing database). Runs `tests/integration` against the container (informational). Trivy scan (CRITICAL/HIGH, unfixed ignored), report-only; SARIF uploaded to code scanning on non-PR runs. | build + smoke yes; Trivy/integration no |
-| `secrets` | gitleaks over full history (`gitleaks/gitleaks-action@v2`, free for personal repos). | yes |
+| `e2e` | Only if `apps/web/playwright.config.*` and `*.spec.ts`/`*.e2e.ts` exist: starts the API (`uvicorn gridstorm_api.main:app` on :8000), builds the web app and runs `npm run e2e`; Playwright starts `vite preview` (:4173), which proxies `/api` to the API (`GRIDSTORM_API_PROXY`). | not on PRs (`continue-on-error`) |
+| `api-container` | Builds `services/api/Dockerfile` (context = repo root), runs it with `PORT=8000`, requires `/health` and `/api/v1/networks` to return 2xx and prints `/ready` (which may honestly report a missing database). Runs `tests/integration` against the container (informational). Trivy scan (all severities in the SARIF, unfixed ignored), report-only; SARIF uploaded to code scanning on non-PR runs. | build + smoke yes; Trivy/integration no |
+| `secrets` | gitleaks over full history (`gitleaks/gitleaks-action@v3`, free for personal repos). | yes |
 
 Test markers (registered by each component's owner): `slow` (> ~30 s), `network` (downloads
 data), `docker` (starts containers). Components may define more (e.g. services/api `postgres`,

@@ -57,6 +57,11 @@ ENV GRIDSTORM_TRUST_PROXY=true \
     GRIDSTORM_CLIENT_IP_HEADER=cf-connecting-ip \
     GRIDSTORM_TRUSTED_PROXY_HOPS=2
 
+# The app runs from the uv-built .venv, which does not see the system site-packages. Remove the base
+# image's unused pip and setuptools (and ensurepip's bundled wheels of both): they only add CVEs.
+RUN python -m pip uninstall --yes --root-user-action=ignore pip setuptools \
+    && rm -r "$(python -c 'import ensurepip, os; print(os.path.dirname(ensurepip.__file__))')"
+
 RUN groupadd --system --gid 10001 gridstorm \
     && useradd --system --uid 10001 --gid gridstorm --home-dir /app --no-create-home gridstorm \
     && mkdir /state \
