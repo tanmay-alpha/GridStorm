@@ -8,8 +8,8 @@ export const ARTIFACTS = path.resolve(import.meta.dirname, '../../../data/artifa
 const SCREENSHOTS = path.resolve(import.meta.dirname, '../../../docs/audit/screenshots')
 
 /**
- * Directory (created) for a spec's screenshots, called inside a test. The folders under
- * docs/audit/screenshots are committed, dated evidence: they are rewritten only with
+ * Directory (created) for a spec's screenshots, called inside a test. docs/audit/screenshots holds
+ * the captures that audit documents cite (other output there is git-ignored): it is written only with
  * GRIDSTORM_WRITE_EVIDENCE=1. Ordinary runs write to the test's git-ignored output directory.
  */
 export async function screenshotDir(evidenceSubdir: string): Promise<string> {

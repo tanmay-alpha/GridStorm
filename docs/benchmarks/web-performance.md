@@ -268,5 +268,7 @@ Map teardown removes the MapLibre instance and disconnects its ResizeObserver.
   and blank non-finite text. The selected-asset card previously ignored Escape; it now dismisses and
   cleans up its listener. The two additional test files passed all six tests, with changed-file ESLint clean.
 - Twelve genuine landing/Explorer screenshots (desktop 1440×900, tablet 768×1024, mobile 390×844,
-  light and dark) are under `docs/audit/screenshots/2026-11-15-after/`. Final captures contain real
+  light and dark) were recorded; they are kept in
+  [commit `954e6a1`](https://github.com/tanmay-alpha/GridStorm/tree/954e6a146c300c66ae657673a702e4af3029b526/docs/audit/screenshots/2026-11-15-after),
+  no longer in the current tree. Final captures contain real
   rendered grid geometry; they are not empty-canvas captures or mocked network responses.

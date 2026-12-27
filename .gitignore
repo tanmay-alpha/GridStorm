@@ -20,6 +20,13 @@ test-results/
 blob-report/
 *.tsbuildinfo
 
+# Opt-in capture output; only captures cited by an audit document are committed
+/docs/audit/screenshots/*.png
+/docs/audit/screenshots/2026-11-15-after/
+/docs/audit/screenshots/3.0/
+/docs/audit/screenshots/3.2-before/
+/docs/audit/screenshots/3.2-after/
+
 # Environment / secrets
 .env
 .env.*

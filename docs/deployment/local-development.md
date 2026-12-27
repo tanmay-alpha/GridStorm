@@ -181,4 +181,5 @@ These are available commands, not a claim that they passed on your machine.
 Playwright specs proxy `/api` to `GRIDSTORM_API_PROXY` (default `http://127.0.0.1:8130`; on Windows
 that port can sit in an excluded range, so start the API on `:8000` and set
 `GRIDSTORM_API_PROXY=http://127.0.0.1:8000`). Screenshots go to the git-ignored `test-results/`;
-the dated evidence under `docs/audit/screenshots/` is rewritten only with `GRIDSTORM_WRITE_EVIDENCE=1`.
+the audit captures under `docs/audit/screenshots/` are rewritten only with `GRIDSTORM_WRITE_EVIDENCE=1`
+(only the captures that audit documents cite are committed; the other output folders are git-ignored).

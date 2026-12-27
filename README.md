@@ -377,8 +377,8 @@ Locally: `bash scripts/test_all.sh` runs every component's tests in its own envi
 marker selection as CI; 17 components, 950 tests on 2026-11-19); in `apps/web`, `npm run typecheck`,
 `npm run lint`, `npm test` (433 tests), `npm run e2e`. The e2e specs need a local API (see
 [local development](docs/deployment/local-development.md#execution-modes-and-diagnostics)); their
-screenshots go to the git-ignored `test-results/`, and the dated evidence under
-`docs/audit/screenshots/` is rewritten only with `GRIDSTORM_WRITE_EVIDENCE=1`. Details: [CI](docs/deployment/ci.md).
+screenshots go to the git-ignored `test-results/`, and the audit captures under
+`docs/audit/screenshots/` are rewritten only with `GRIDSTORM_WRITE_EVIDENCE=1`. Details: [CI](docs/deployment/ci.md).
 
 ## Deployment
 
