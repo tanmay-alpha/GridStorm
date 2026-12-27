@@ -298,6 +298,38 @@ describe('RunPage — completed run (real IEEE 14 gen-1 outage result)', () => {
     else expect(warning).toHaveTextContent(`solver (baseline highs 1.15.0, scenario highs ${outage.solver.version})`)
   })
 
+  it.each([
+    ['the preset it was submitted from', { scenario_record_id: job.scenario_id }, outage.scenario_hash, true],
+    ['no record for an edited preset that kept its id', { scenario_record_id: null }, 'preset-hash', false],
+    ['no record when the preset changed after the run', { scenario_record_id: job.scenario_id }, 'newer-preset-hash', false],
+  ])('describes the scenario settings from %s', async (_label, ids, recordHash, described) => {
+    const spec = {
+      schema_version: 'stormspec/1.0', id: job.scenario_id, name: 'gen-1 outage', dataset: { network_id: job.network_id },
+      horizon: { start: 0, snapshots: 1 }, events: [{ type: 'generator_outage', asset_id: 'gen-1' }],
+      mitigation: { storage_dispatch: true, curtailment: true, load_shedding: { enabled: true, voll_eur_per_mwh: 10000 } },
+    }
+    const recordRequest = vi.fn()
+    renderRun(outage, { ...job, ...ids }, (path) => {
+      if (path !== `/api/v1/scenarios/${job.scenario_id}`) return null
+      recordRequest()
+      return new Response(JSON.stringify({ id: job.scenario_id, hash: recordHash, spec, preset: true }), { status: 200 })
+    })
+    const brief = await screen.findByTestId('grid-impact-brief', undefined, { timeout: 7_000 })
+    if (described) {
+      fireEvent.click(await within(brief).findByRole('button', { name: /^Show all/ }))
+      expect(brief).toHaveTextContent('load shedding allowed as a penalised last resort')
+      return
+    }
+    // Let a (wrongly) used record reach the brief before asserting its absence.
+    await new Promise((r) => setTimeout(r, 200))
+    const more = within(brief).queryByRole('button', { name: /^Show all/ })
+    if (more) fireEvent.click(more)
+    expect(brief).not.toHaveTextContent('load shedding allowed')
+    // Asking for a record the run does not have is a 404 in the console of every custom run.
+    if (ids.scenario_record_id) expect(recordRequest).toHaveBeenCalled()
+    else expect(recordRequest).not.toHaveBeenCalled()
+  })
+
   it('keeps the time-series charts for a multi-snapshot result (SciGRID 24 h)', async () => {
     const scigrid = read('scigrid-de-baseline')
     expect(scigrid.snapshots.length).toBeGreaterThan(1)
