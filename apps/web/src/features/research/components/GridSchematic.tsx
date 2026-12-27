@@ -110,7 +110,7 @@ export function GridSchematic({
                 <title>{n.label ?? n.id}</title>
               </circle>
               {showLabels && (
-                <text x={x + 5} y={y - 5} fontSize={9} fill="var(--gs-fg-muted)">
+                <text x={x + 5} y={y - 5} fontSize={12} fill="var(--gs-fg-muted)">
                   {n.label ?? n.id}
                 </text>
               )}

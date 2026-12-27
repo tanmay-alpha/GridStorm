@@ -1,6 +1,19 @@
 @import 'tailwindcss';
 @import 'maplibre-gl/dist/maplibre-gl.css';
 
+/*
+ * Inter 4.1 (SIL OFL 1.1, assets/fonts/Inter-OFL.txt), self-hosted so every visitor gets the same
+ * typeface. One variable file, weights 400–700, subset to Latin, Greek and the math symbols the UI uses.
+ * index.html preloads the same file.
+ */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin-greek-400-700.woff2') format('woff2');
+}
+
 /* Theme switching via <html data-theme="dark|light"> (see index.html bootstrap script). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -126,9 +139,9 @@
   --font-sans:
     'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-mono:
-    'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  /* Type scale (px): 11 annotation · 12 small/controls · 14 body · 16 section · 20 page · 30–48 display. */
-  --text-2xs: 0.6875rem;
+    ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  /* Type scale (px): 12 annotation, small text and controls · 14 body · 16 section · 20 page · 30–48 display. */
+  --text-2xs: 0.75rem;
   --text-2xs--line-height: 1rem;
 }
 
@@ -176,7 +189,7 @@
     box-shadow: var(--gs-shadow-overlay);
   }
   .gs-label {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -219,7 +232,10 @@
   }
 }
 
-/* MapLibre controls follow the theme. */
+/* MapLibre controls follow the theme and the app typeface. */
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
 [data-theme='dark'] .maplibregl-ctrl-group {
   background: var(--gs-surface-2);
 }
@@ -250,4 +266,5 @@
   background-color: color-mix(in srgb, var(--gs-surface) 85%, transparent);
   border-color: var(--gs-fg-muted);
   color: var(--gs-fg);
+  font-size: 0.75rem;
 }

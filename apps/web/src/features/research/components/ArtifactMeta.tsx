@@ -17,9 +17,9 @@ export function ArtifactMeta({ artifact, provenanceOverride }: { artifact: Parse
     <div className="rounded border border-line bg-surface-2 px-3 py-2 text-xs" data-testid="artifact-meta">
       <div className="flex flex-wrap items-center gap-2">
         <ExecutionModeBadge mode={h.execution_mode} />
-        <Badge title="Engine and version that produced this artifact">
-          {h.engine}
-          {h.engine_version ? ` ${h.engine_version}` : ''}
+        <Badge caps={false} title="Engine and version that produced this artifact">
+          {/* Some versions already start with the engine name ("stormbench 0.1.0 / pandapower 3.5.6"). */}
+          {h.engine_version?.startsWith(h.engine) ? h.engine_version : `${h.engine} ${h.engine_version ?? ''}`.trim()}
         </Badge>
         {prov.map((p) => (
           <span key={p.label ?? '_'} className="inline-flex items-center gap-1">

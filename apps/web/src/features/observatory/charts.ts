@@ -60,7 +60,7 @@ export function timeSeriesOption(group: QuantityGroup, r: DataSeriesResponse, hi
         name: h.label,
         xAxis: h.startMs,
         itemStyle: { color: HIGHLIGHT_FILL, borderColor: HIGHLIGHT_EDGE, borderWidth: 1, borderType: 'dashed' },
-        label: { show: true, position: 'insideTop', fontSize: 10, lineHeight: 13, formatter: h.label },
+        label: { show: true, position: 'insideTop', fontSize: 12, lineHeight: 15, formatter: h.label },
       },
       { xAxis: h.endMs },
     ]),

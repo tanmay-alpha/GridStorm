@@ -127,7 +127,7 @@ export default function HomePage() {
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-fg-muted" data-testid="home-purpose">
             GridStorm is a free <strong className="font-semibold text-fg">“what if” simulator for electricity grids</strong>. Pick a grid, switch off a power plant
-            or a line, raise demand or take away the wind, and see whether the lights stay on: how many customers lose power, which lines overload, and why.
+            or a line, raise demand or take away the wind, and see whether the lights stay on: how much demand goes unserved, which lines overload, and why.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link data-testid="try-sample-crisis" to={GUIDED_DEMO_URL} className="inline-flex min-h-11 items-center gap-3 rounded-lg bg-accent px-5 py-3 font-semibold text-accent-fg hover:opacity-90">
@@ -151,7 +151,7 @@ export default function HomePage() {
           <ul className="mt-8 flex flex-col gap-2 border-t border-line pt-5 text-sm text-fg-muted">
             <li className="flex gap-2.5"><CircleHelp aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />No account, nothing to install, no power-systems background needed. Nothing you do here touches a real grid.</li>
             <li className="flex gap-2.5"><ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />Every value says where it comes from: observed, estimated, synthetic, modeled or calculated.</li>
-            <li className="flex gap-2.5"><Database aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />Costs stay in each dataset's own unit; benchmark cost units are never shown as euros.</li>
+            <li className="flex gap-2.5"><Database aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />Costs stay in each dataset’s own unit; benchmark cost units are never shown as euros.</li>
           </ul>
         </div>
         <aside className="gs-panel flex flex-col overflow-hidden" aria-labelledby="guide-heading" data-testid="guided-demo-card">

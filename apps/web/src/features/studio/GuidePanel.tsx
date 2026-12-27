@@ -22,7 +22,7 @@ function GeneratorOutages({ ids, generators, peakLoadMw }: { ids: string[]; gene
     <>
       {failing.map((g) => (
         <p key={g.id} data-testid="guide-failing-asset" data-asset-id={g.id}>
-          <span className="font-semibold">What fails:</span> generator <code className="font-mono">{g.id}</code> at bus{' '}
+          <span className="font-semibold">What fails:</span> generator <code className="font-mono">{g.id}</code> at{' '}
           <code className="font-mono">{g.bus}</code>
           {g.carrier && <> (carrier {g.carrier})</>} with an installed capacity of{' '}
           <span className="tabular font-semibold">{formatQuantity(g.p_nom_mw, 'MW')}</span>
@@ -143,7 +143,7 @@ export function GuidePanel({
           {runDisabledReason ??
             (availability === 'precomputed'
               ? 'Returns the stored, verified result for this exact scenario.'
-              : `Solved live by the backend for ${network?.name ?? spec.dataset.network_id}; you will land on the result page.`)}
+              : `Solved live by the server for ${network?.name ?? spec.dataset.network_id}; the result page opens next.`)}
         </span>
       </div>
       {children}

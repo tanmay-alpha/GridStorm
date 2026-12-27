@@ -54,7 +54,7 @@ const CELL_LINK = 'pointer-coarse:inline-flex pointer-coarse:min-h-6 pointer-coa
 const jobColumns: Column<Job>[] = [
   {
     key: 'id',
-    header: 'Job',
+    header: 'Run',
     sortValue: (j) => j.id,
     render: (j) => (
       <Link to={`/runs/${encodeURIComponent(j.id)}`} className={`font-mono text-accent underline ${CELL_LINK}`}>
@@ -120,7 +120,7 @@ const networkColumns: Column<NetworkSummary>[] = [
     header: 'Dataset',
     sortValue: (n) => n.name,
     render: (n) => (
-      <Link to={`/?network=${encodeURIComponent(n.id)}`} className={`text-accent underline ${CELL_LINK}`}>
+      <Link to={`/explore?network=${encodeURIComponent(n.id)}`} className={`text-accent underline ${CELL_LINK}`}>
         {n.name}
       </Link>
     ),
@@ -135,12 +135,12 @@ const networkColumns: Column<NetworkSummary>[] = [
   { key: 'prov', header: 'Provenance', render: (n) => <ProvenanceBadge value={n.provenance_class} /> },
   {
     key: 'lic',
-    header: 'License',
+    header: 'Licence',
     sortValue: (n) => n.license?.spdx,
     render: (n) =>
       n.license?.url ? (
         <a href={n.license.url} target="_blank" rel="noreferrer" className="text-accent underline">
-          {n.license.spdx ?? 'license'}
+          {n.license.spdx ?? 'licence'}
         </a>
       ) : (
         (n.license?.spdx ?? NO_VALUE)
@@ -148,7 +148,7 @@ const networkColumns: Column<NetworkSummary>[] = [
   },
   { key: 'buses', header: 'Buses', align: 'right', sortValue: (n) => n.counts.buses, render: (n) => n.counts.buses ?? NO_VALUE },
   { key: 'snap', header: 'Snapshots', align: 'right', sortValue: (n) => n.snapshots?.count, render: (n) => n.snapshots?.count ?? NO_VALUE },
-  { key: 'sha', header: 'network.nc sha256', render: (n) => <code className="font-mono">{shortHash(n.network_sha256)}</code> },
+  { key: 'sha', header: 'Network file SHA-256', render: (n) => <code className="font-mono">{shortHash(n.network_sha256)}</code> },
   {
     key: 'dl',
     header: <span className="sr-only">Download</span>,
@@ -191,11 +191,11 @@ export default function LibraryPage() {
   return (
     <div className="mx-auto flex max-w-[1500px] flex-col gap-3 p-3 md:p-4">
       <PageHeader
-        title="Research Library"
-        subtitle="Scenarios, run history, dataset catalog with licenses and manifests, and precomputed engine artifacts — all served by the API."
+        title="Library"
+        subtitle="Past runs, preset and saved scenarios, datasets with their licences, and precomputed results."
       />
       {pending ? (
-        <SkeletonBlock rows={12} label="Loading the research library" />
+        <SkeletonBlock rows={12} label="Loading the library" />
       ) : (
         <LibraryPanels />
       )}
@@ -239,7 +239,7 @@ function LibraryPanels() {
           </QueryView>
         </Panel>
       </div>
-      <Panel title="Precomputed artifacts" id="artifacts" description="Engine outputs computed offline (execution mode: precomputed).">
+      <Panel title="Precomputed artifacts" id="artifacts" description="Engine results computed offline and served unchanged.">
         {artifacts.error ? (
           <ErrorState error={artifacts.error} title="Could not load artifact index" onRetry={() => void artifacts.refetch()} />
         ) : !artifacts.data ? (

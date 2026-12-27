@@ -36,7 +36,7 @@ export const GLOSSARY: readonly Term[] = [
   { key: 'line', term: 'Line, transformer, branch', plain: 'The connections between buses. Lines are the wires; transformers change voltage. Together they are called branches.' },
   { key: 'generator', term: 'Generator', plain: 'A power plant or generating unit: gas, coal, nuclear, wind, solar, hydro.' },
   { key: 'demand', term: 'Demand (load)', plain: 'How much electricity customers want at a given moment.' },
-  { key: 'mw-mwh', term: 'MW and MWh', plain: 'MW (megawatt) is power at one instant. MWh (megawatt-hour) is energy: 1 MW kept up for 1 hour. Roughly, 1 MWh covers a few hundred homes for an hour.' },
+  { key: 'mw-mwh', term: 'MW and MWh', plain: 'MW (megawatt) is power at one instant. MWh (megawatt-hour) is energy: 1 MW kept up for 1 hour. Roughly, 1 MWh is what a thousand homes use in an hour.' },
   { key: 'scenario', term: 'Scenario (crisis)', plain: 'A "what if" you define: which parts break, how much demand rises, how much wind or sun is missing.' },
   { key: 'baseline', term: 'Baseline', plain: 'The same grid on a normal day with nothing broken. Comparing a crisis with its baseline shows what the crisis changed.' },
   { key: 'unserved', term: 'Unserved energy', plain: 'Electricity customers wanted but did not get: the size of the blackout, in MWh. Zero means everyone was supplied.' },
@@ -44,7 +44,7 @@ export const GLOSSARY: readonly Term[] = [
   { key: 'curtailment', term: 'Curtailment', plain: 'Wind or solar power that was available but not used, usually because the grid could not carry it.' },
   { key: 'snapshot', term: 'Snapshot', plain: 'One time step of a simulation, for example one hour. Some grids have one snapshot, others a day or a week of them.' },
   { key: 'voll', term: 'VOLL (value of lost load)', plain: 'A penalty the model pays for each MWh of blackout. A high value makes the model try hard to keep customers supplied.' },
-  { key: 'cost-units', term: 'Cost units', plain: 'Model costs are in the unit the dataset uses. Benchmark grids use made-up cost units, not euros, so treat them as relative numbers.' },
+  { key: 'cost-units', term: 'Cost units', plain: 'Model costs are in the unit the dataset uses. Benchmark grids use nominal cost units, not euros, so treat them as relative numbers.' },
   { key: 'n-1', term: 'N-1 security', plain: 'A grid is "N-1 secure" if it keeps working after losing any single line or plant. Grid operators plan for this.' },
   { key: 'provenance', term: 'Provenance', plain: 'Where a number comes from: observed (measured), estimated, synthetic (made up for testing), modeled, or calculated.' },
 ]
@@ -109,7 +109,7 @@ export const PAGE_GUIDES: readonly PageGuide[] = [
       'Choose a grid.',
       'Choose a ready-made crisis (for example "loss of a generator"), or change outages, demand and renewables yourself.',
       'Review the settings. GridStorm checks them before anything runs and tells you what is wrong.',
-      'Press Run. A live run usually finishes within seconds to a minute; then the result page opens.',
+      'Press Run. The result page opens and shows the progress; a live run usually finishes within seconds to a minute.',
     ],
     terms: ['scenario', 'baseline', 'voll'],
     next: { label: 'Not sure? Start the guided demo', to: GUIDED_DEMO_URL },
@@ -122,7 +122,7 @@ export const PAGE_GUIDES: readonly PageGuide[] = [
     question: 'How bad was it?',
     steps: [
       'Start with the coloured outcome box: "Feasible" means the model found a way to run the grid, possibly by cutting some customers off.',
-      'Unserved energy is the blackout size; demand served is the share of customers supplied.',
+      'Unserved energy is the blackout size; demand served is the share of the demand that was met.',
       'On a crisis run, press "Compare with baseline" to see the difference from a normal day.',
       'Download the result and its reproduction files under "Reproduce & download".',
     ],
@@ -138,14 +138,14 @@ export const PAGE_GUIDES: readonly PageGuide[] = [
     steps: [
       'Pick two finished runs on the same grid (A is usually the baseline, B the crisis), or arrive here from a result page.',
       'Read the table: Δ is B minus A. Percentages change in percentage points (pp).',
-      'Use the map replay to watch line loading hour by hour.',
+      'Use the map replay to step through line loading, one snapshot at a time.',
     ],
     terms: ['baseline', 'congestion', 'mw-mwh'],
   },
   {
     key: 'mitigation',
     path: '/mitigation',
-    title: 'Mitigation',
+    title: 'Mitigation studies',
     purpose: 'Check whether a fix, such as using battery storage, makes a crisis less severe.',
     question: 'Does this countermeasure actually help?',
     steps: [
@@ -181,7 +181,7 @@ export const PAGE_GUIDES: readonly PageGuide[] = [
     key: 'contingency',
     path: '/contingency',
     title: 'Contingency analysis',
-    purpose: 'Tests what happens when any single line or plant fails, one at a time.',
+    purpose: 'Tests what happens when each line or transformer fails, one at a time.',
     question: 'Which single failure would hurt this grid the most?',
     steps: ['Choose a grid.', 'Read the ranking of failures and what each one causes: overloads, voltage problems or islands.'],
     terms: ['n-1', 'congestion'],
@@ -191,7 +191,7 @@ export const PAGE_GUIDES: readonly PageGuide[] = [
     key: 'operations',
     path: '/operations',
     title: 'Operations replay',
-    purpose: 'Replays automated "operator" agents running a small grid hour by hour.',
+    purpose: 'Replays automated "operator" agents running a small grid in 5-minute steps.',
     question: 'How long can a simple operator strategy keep the grid running?',
     steps: ['Choose an episode and an agent.', 'Play the replay and compare how long each agent survives.'],
     terms: ['congestion'],
@@ -230,9 +230,9 @@ export function guideFor(pathname: string): PageGuide | null {
 
 export const FAQ: readonly { q: string; a: string }[] = [
   { q: 'Is this live data from a real grid?', a: 'No. GridStorm runs models of open research grids. Some inputs come from real published data (for example German demand forecasts), but nothing is connected to a live grid, and results are not predictions of real blackouts.' },
-  { q: 'Do I need an account or to install anything?', a: 'No. Everything runs in your browser against a public server. Nothing you do can affect a real power system.' },
-  { q: 'Why does the first page take long to load?', a: 'The free server goes to sleep when nobody uses it. The first request wakes it up, which takes about 30 seconds; the header shows "Checking backend…" meanwhile.' },
+  { q: 'Do I need an account or to install anything?', a: 'No. You use GridStorm in your browser, and the simulations run on a public server. Nothing you do can affect a real power system.' },
+  { q: 'Why does the first page take so long to load?', a: 'The free server goes to sleep when nobody uses it. The first request wakes it up, which takes about 30 seconds and sometimes up to a minute; the header shows "Checking server…" meanwhile.' },
   { q: 'Why can some grids not be run live?', a: 'Large grids such as SciGRID Germany need more memory than the free server has. For those, GridStorm shows clearly labelled precomputed results of the ready-made scenarios.' },
-  { q: 'Why are costs not in euros?', a: 'Each dataset declares its own cost unit. Benchmark grids use made-up cost units, so GridStorm never presents them as money. Compare costs only within the same grid.' },
+  { q: 'Why are most costs not in euros?', a: 'Each dataset declares its own cost unit. Only the Belgium model has costs in euros. The other grids use nominal or illustrative cost units, so GridStorm never presents those as money. Compare costs only within the same grid.' },
   { q: 'Can I reuse the results?', a: 'Yes. Every run can be downloaded with a manifest of exactly how it was produced, and the code is open source (MIT). Data keeps its own licence, shown next to it.' },
 ]

@@ -46,8 +46,8 @@ const contingencyColumns: Column<ContingencyRow>[] = [
   { key: 'class', header: 'Class', sortValue: (r) => r.cls, render: (r) => <ClassBadge cls={r.cls} /> },
   { key: 'severity', header: 'Severity', align: 'right', sortValue: (r) => r.severity, render: (r) => formatNumber(r.severity) },
   { key: 'loading', header: 'Max loading', align: 'right', sortValue: (r) => r.maxLoadingPct, render: (r) => formatQuantity(r.maxLoadingPct, '%') },
-  { key: 'minvm', header: 'Min vm', align: 'right', sortValue: (r) => r.minVm, render: (r) => pu(r.minVm) },
-  { key: 'maxvm', header: 'Max vm', align: 'right', sortValue: (r) => r.maxVm, render: (r) => pu(r.maxVm) },
+  { key: 'minvm', header: 'Min voltage [p.u.]', align: 'right', sortValue: (r) => r.minVm, render: (r) => pu(r.minVm) },
+  { key: 'maxvm', header: 'Max voltage [p.u.]', align: 'right', sortValue: (r) => r.maxVm, render: (r) => pu(r.maxVm) },
   { key: 'island', header: 'Islanded load', align: 'right', sortValue: (r) => r.islandedLoadMw, render: (r) => formatQuantity(r.islandedLoadMw, 'MW') },
 ]
 
@@ -131,7 +131,7 @@ export function N1View({ study, networkId }: { study: N1Study; networkId: string
       <p className="text-xs text-fg-muted">
         {formatNumber(total)} single-branch contingencies
         {study.runtimeS !== null && <> · solved in {formatQuantity(study.runtimeS, 's')}</>}
-        {study.method && typeof study.method.algorithm === 'string' && <> · {study.method.algorithm}</>}
+        {study.method && typeof study.method.algorithm === 'string' && <> · {study.method.algorithm === 'nr' ? 'Newton–Raphson' : study.method.algorithm}</>}
         {study.baseCase && (
           <>
             {' '}
@@ -157,7 +157,7 @@ export function N1View({ study, networkId }: { study: N1Study; networkId: string
             ariaLabel={row ? `Network schematic with outaged branch ${outageLabel(row.outage)} highlighted` : 'Network schematic'}
             legend={[
               { label: 'Outaged (selected contingency)', color: 'var(--gs-danger)' },
-              ...LOADING_SCALE.slice(-2).map(([, color, label]) => ({ label: `Overloaded ${label}`, color })),
+              { label: 'Overloaded', color: LOADING_SCALE.at(-1)![1] },
             ]}
           />
           {row ? <ContingencyDetail row={row} /> : <p className="text-xs text-fg-muted">Select a contingency to inspect it.</p>}
@@ -323,7 +323,7 @@ export function AdvisorView({ run, basis }: { run: AdvisorRun; basis: CostBasis 
               { key: 'status', header: 'Status', render: (r) => r.status ?? NO_VALUE },
               { key: 'viol', header: 'Violations after', align: 'right', render: (r) => formatNumber(r.nViolationsAfter) },
               { key: 'load', header: 'Max loading', align: 'right', render: (r) => formatQuantity(r.maxBranchLoadingPct, '%') },
-              { key: 'vm', header: 'Min vm', align: 'right', render: (r) => pu(r.minVm) },
+              { key: 'vm', header: 'Min voltage [p.u.]', align: 'right', render: (r) => pu(r.minVm) },
               { key: 'shed', header: 'Load shed', align: 'right', render: (r) => formatQuantity(r.loadShedMw, 'MW') },
               { key: 'obj', header: `Objective [${moneyUnit(basis)}]`, align: 'right', render: (r) => formatMoney(r.objective, basis) },
             ]}
@@ -382,7 +382,7 @@ export function ContingencyPage() {
   else if (!networkId)
     body = (
       <EmptyState title="No contingency or advisor artifacts published">
-        The backend lists no pandapower N-1 or Crisis Advisor artifacts (data/artifacts/pandapower, data/artifacts/advisor).
+        The server lists no N-1 or Crisis Response Advisor results.
       </EmptyState>
     )
   else
@@ -409,7 +409,7 @@ export function ContingencyPage() {
             engine="advisor"
             items={advItems.filter((i) => i.network_id === networkId)}
             label="Crisis case"
-            emptyText={`No Crisis Advisor artifact for ${networkId}.`}
+            emptyText={`No Crisis Response Advisor artifact for ${networkId}.`}
             render={(a) => <AdvisorView run={parseAdvisor(a.payload)} basis={basis} />}
           />
         </Panel>
@@ -420,7 +420,7 @@ export function ContingencyPage() {
     <div className="flex flex-col gap-4 p-4">
       <PageHeader
         title="Contingency analysis"
-        subtitle="Precomputed AC N-1 security screening and Crisis Advisor runs. Every number below is read from a published artifact."
+        subtitle="Precomputed AC N-1 security screening and Crisis Response Advisor runs. Every number below is read from a published artifact."
         actions={
           networks.length > 0 && (
             <label htmlFor={selectId} className="flex items-center gap-2 text-sm">

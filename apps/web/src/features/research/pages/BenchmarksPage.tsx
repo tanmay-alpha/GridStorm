@@ -134,7 +134,7 @@ function StormBenchSection({ items }: { items: ArtifactIndexItem[] }) {
   const summary = items.find((i) => i.artifact_id === 'stormbench-summary')
   const ids = summary ? [summary.artifact_id] : items.map((i) => i.artifact_id)
   const results = useArtifactSummaries('stormbench', ids)
-  if (ids.length === 0) return <EmptyState title="No StormBench artifacts published">data/artifacts/stormbench is empty or missing.</EmptyState>
+  if (ids.length === 0) return <EmptyState title="No StormBench artifacts published">The server lists no StormBench results.</EmptyState>
   const failed = results.find((r) => r.isError)
   if (failed) return <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />
   if (results.some((r) => !r.data)) return <SkeletonBlock rows={6} label="Loading StormBench artifacts" />
@@ -202,7 +202,7 @@ export function RiskView({ study }: { study: RiskStudy }) {
         <MetricCard label="p95 unserved" value={e.p95} unit="MWh" hint={`max ${formatQuantity(e.max, 'MWh')}`} />
       </div>
       <p className="text-xs text-fg-muted">
-        Estimator {e.estimator ?? NO_VALUE} · basis {e.basis ?? NO_VALUE} · {formatNumber(a.n_samples)} samples, {formatNumber(a.n_distinct_states)} distinct states
+        Estimator {e.estimator?.replaceAll('_', ' ') ?? NO_VALUE} · basis {e.basis?.replaceAll('_', ' ') ?? NO_VALUE} · {formatNumber(a.n_samples)} samples, {formatNumber(a.n_distinct_states)} distinct states
         solved · feasible {formatNumber(a.n_feasible_samples)}, infeasible {formatNumber(a.n_infeasible_samples)}, error {formatNumber(a.n_error_samples)}, invalid{' '}
         {formatNumber(a.n_invalid_samples)} · loss-of-load samples {formatNumber(e.nLossOfLoad)}
       </p>
@@ -326,7 +326,7 @@ function CrossEngineSection({ items }: { items: ArtifactIndexItem[] }) {
     items.map((i) => i.artifact_id),
   )
   const networks = useNetworks()
-  if (items.length === 0) return <EmptyState title="No cross-engine artifacts published">data/artifacts/cross-engine is empty or missing.</EmptyState>
+  if (items.length === 0) return <EmptyState title="No cross-engine artifacts published">The server lists no cross-engine results.</EmptyState>
   const failed = results.find((r) => r.isError)
   if (failed) return <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />
   if (results.some((r) => !r.data)) return <SkeletonBlock rows={4} label="Loading cross-engine artifacts" />
@@ -391,7 +391,7 @@ function PypsaSection({ items }: { items: ArtifactIndexItem[] }) {
       extras: header ? resourceFields(header.headerRaw) : [],
     }
   })
-  if (items.length === 0) return <EmptyState title="No PyPSA preset artifacts published">data/artifacts/pypsa is empty or missing.</EmptyState>
+  if (items.length === 0) return <EmptyState title="No PyPSA preset artifacts published">The server lists no PyPSA preset results.</EmptyState>
   return (
     <div className="flex flex-col gap-3">
       <DataTable
@@ -530,7 +530,7 @@ export function BenchmarksPage() {
               engine="stormrisk"
               items={items}
               label="Study"
-              emptyText="data/artifacts/stormrisk is empty or missing."
+              emptyText="The server lists no StormRisk results."
               emptyTitle="No StormRisk studies published"
               render={(a) => <RiskView study={parseRisk(a.payload)} />}
               view="summary"
@@ -553,7 +553,7 @@ export function BenchmarksPage() {
               engine="pandapower"
               items={items}
               label="Validation"
-              emptyText="No pandapower benchmark artifact in data/artifacts/pandapower."
+              emptyText="The server lists no AC reference validation."
               emptyTitle="No AC reference validation published"
               render={(a) => <AcReferenceView v={parseAcReference(a.payload)} />}
             />

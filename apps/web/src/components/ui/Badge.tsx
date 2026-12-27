@@ -119,7 +119,7 @@ export function OutcomeBadge({ outcome }: { outcome: Outcome | string | null | u
 }
 
 export function ExecutionModeBadge({ mode }: { mode: string | null | undefined }) {
-  if (mode === 'live') return <Badge tone="accent" title="Computed by the backend for this request">live run</Badge>
+  if (mode === 'live') return <Badge tone="accent" title="Computed by the server for this request">live run</Badge>
   if (mode === 'precomputed')
     return (
       <Badge tone="info" title="Loaded from a stored, reproducible artifact — not computed for this request">

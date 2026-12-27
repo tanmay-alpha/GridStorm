@@ -423,14 +423,14 @@ export default function RunPage() {
   })
   const notFound = job.error instanceof ApiError && job.error.status === 404 ? job.error : null
   const scenarioId = result.data?.scenario_id ?? job.data?.scenario_id
-  useDocumentTitle(notFound ? 'Job not found' : job.data ? `Run ${scenarioId ?? job.data.id}` : 'Loading run')
+  useDocumentTitle(notFound ? 'Run not found' : job.data ? `Run ${scenarioId ?? job.data.id}` : 'Loading run')
 
   if (notFound)
     return (
       <div className="mx-auto max-w-xl p-6" data-testid="job-not-found">
-        <h1 className="text-lg font-semibold">Job not found</h1>
+        <h1 className="text-lg font-semibold">Run not found</h1>
         <p className="mt-1 text-sm text-fg-muted">
-          The API has no simulation job <code className="font-mono">{id}</code>. Check the link or find an available run in the Library.
+          There is no run with the id <code className="font-mono">{id}</code>. Check the link or find an available run in the Library.
         </p>
         <p className="mt-1 font-mono text-2xs text-fg-muted">HTTP 404 · {notFound.code}</p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -446,7 +446,7 @@ export default function RunPage() {
   if (job.error)
     return (
       <div className="p-4">
-        <ErrorState error={job.error} title="Could not load simulation job" onRetry={() => void job.refetch()} />
+        <ErrorState error={job.error} title="Could not load this run" onRetry={() => void job.refetch()} />
       </div>
     )
   if (!job.data)
@@ -561,7 +561,7 @@ export default function RunPage() {
           <div className="grid gap-3 lg:grid-cols-3">
             <Panel title="Status">
               <StageTimeline job={j} />
-              {!terminal && <p className="mt-2 text-2xs text-fg-subtle">Polling the backend every second; stages appear as the worker reports them.</p>}
+              {!terminal && <p className="mt-2 text-2xs text-fg-subtle">Checking progress every second.</p>}
             </Panel>
             <Panel title="Solver configuration">
               <SolverDetails job={j} solver={solver} basis={basis} />

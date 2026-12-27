@@ -27,7 +27,7 @@ export function NetworkSchematic({
       </div>
     )
   if (geom.branches.length === 0) {
-    return <EmptyState title="No branch geometry">The GeoJSON for {networkId} has no LineString features to draw.</EmptyState>
+    return <EmptyState title="No branch geometry">No branch positions are available for {networkId}.</EmptyState>
   }
   const edges: SchematicEdge[] = geom.branches.map((b) => {
     const s = styles.get(b.key)
@@ -48,7 +48,7 @@ export function NetworkSchematic({
         nodes={geom.nodes}
         edges={edges}
         ariaLabel={ariaLabel}
-        caption="Schematic from the canonical bus coordinates (GET /networks/{id}/geojson); branches drawn as straight terminal-to-terminal segments."
+        caption="Drawn from the dataset’s bus coordinates; branches are straight lines between their end buses."
       />
       {legend && <Legend title="Branches" items={legend.map((l) => ({ ...l, shape: 'line' as const }))} />}
     </div>

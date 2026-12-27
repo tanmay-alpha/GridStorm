@@ -4,7 +4,7 @@ The frontend uses a restrained engineering interface — an energy-system contro
 
 ## Tokens
 
-Semantic CSS variables `--gs-*` map to Tailwind v4 utilities (`bg-surface`, `text-fg-muted`, `border-line`, …). Change themes with `html[data-theme]`; the accessible header toggle persists the choice. System sans and monospace fallback stacks require no external font service.
+Semantic CSS variables `--gs-*` map to Tailwind v4 utilities (`bg-surface`, `text-fg-muted`, `border-line`, …). Change themes with `html[data-theme]`; the accessible header toggle persists the choice. Text uses Inter, self-hosted from `src/assets/fonts` (SIL OFL 1.1, one variable file of weights 400–700, preloaded in `index.html`), with system sans fallbacks; monospace is the system stack. No external font service is used.
 
 | Group | Tokens (light / dark) | Use |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Semantic CSS variables `--gs-*` map to Tailwind v4 utilities (`bg-surface`, `tex
 
 Every pair above is asserted by `styles/contrast.test.ts` for both themes; add a test when you add a token pair.
 
-Type scale: 11 px annotations (`text-2xs`, `.gs-label` for small-caps section labels), 12 px small text and controls, 14 px body, 16 px section headings, 20 px page headings, 30–48 px display (overview only). Numbers use tabular numerals (`.tabular`). Spacing follows the 4 px Tailwind scale (8/12/16/24/32 px); surfaces use 8–12 px radii. Motion is limited to state feedback (hover, disclosure chevrons, skeleton shimmer); `prefers-reduced-motion` disables CSS transitions/animations and map zoom animation, and simulated flows are never animated as if measured.
+Type scale: 12 px annotations (`text-2xs`, `.gs-label` for upper-case section labels; wrap units and symbols in `LabelText` so they keep their case), small text and controls, 14 px body, 16 px section headings, 20 px page headings, 30–48 px display (overview only). Numbers use tabular numerals (`.tabular`). Spacing follows the 4 px Tailwind scale (8/12/16/24/32 px); surfaces use 8–12 px radii. Motion is limited to state feedback (hover, disclosure chevrons, skeleton shimmer); `prefers-reduced-motion` disables CSS transitions/animations and map zoom animation, and simulated flows are never animated as if measured.
 
 ## Components and interaction
 

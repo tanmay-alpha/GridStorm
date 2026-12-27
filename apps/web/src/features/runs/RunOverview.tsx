@@ -94,7 +94,7 @@ export function KeyAssumptions({ result, basis }: { result: GridstormResult; bas
   const voll = basis?.penalties?.find((p) => p.term === 'load_shedding')
   const { legacyEur } = costBasisTexts(result, basis)
   const items = [
-    `${result.engine.name} ${result.engine.formulation.toUpperCase()}`,
+    `${result.engine.name === 'pypsa' ? 'PyPSA' : result.engine.name} ${result.engine.formulation.toUpperCase()}`,
     horizonLabel(result),
     voll ? `load shedding penalised at ${formatPrice(voll.value_per_mwh, basis)} (VOLL penalty, not an estimate)` : null,
     result.assumptions.some((a) => /DC linearised/i.test(a)) ? 'DC power flow: no voltages, reactive power or losses' : null,

@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { cn } from './cn'
+import { LabelText } from './LabelText'
 
 export interface LegendItem {
   label: string
@@ -49,7 +50,7 @@ export function Legend({
       <details open={defaultOpen} className={cn('group/legend text-xs', className)}>
         <summary className="-my-1 flex min-h-6 cursor-pointer list-none items-center gap-1 py-1 text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden">
           <ChevronRight aria-hidden className="size-3.5 shrink-0 transition-transform group-open/legend:rotate-90" />
-          <span className="gs-label">{title}</span>
+          <span className="gs-label"><LabelText>{title}</LabelText></span>
           <span className="text-2xs text-fg-subtle">({items.length})</span>
         </summary>
         <div className="mt-1.5 pl-4">
@@ -59,7 +60,7 @@ export function Legend({
     )
   return (
     <figure className={cn('text-xs', className)}>
-      <figcaption className="gs-label mb-1">{title}</figcaption>
+      <figcaption className="gs-label mb-1"><LabelText>{title}</LabelText></figcaption>
       <Items items={items} />
     </figure>
   )

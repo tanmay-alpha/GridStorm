@@ -41,7 +41,7 @@ function outageFacts(
         key,
         kind: 'Generator',
         id: e.asset_id,
-        where: g ? `bus ${g.bus}` : null,
+        where: g ? (g.bus.startsWith('bus') ? g.bus : `bus ${g.bus}`) : null,
         rating: g ? formatQuantity(g.p_nom_mw, 'MW') : null,
         detail: g ? [g.carrier, share !== null ? `${formatNumber(share, 1)} % of installed generation` : null].filter(Boolean).join(' · ') || null : null,
         missing: !!tables.generators && !g,

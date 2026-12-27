@@ -199,7 +199,7 @@ function StudyDetail({
         )}
       </section>
 
-      <Panel title="Results obtained" id="study-results" description="Read from the published artifact; the header below identifies it. Numbers are quoted from the artifact, never typed in." bodyClassName={RESERVE_WHILE_LOADING}>
+      <Panel title="Results obtained" id="study-results" description="Read from the published artifact identified below." bodyClassName={RESERVE_WHILE_LOADING}>
         <ArtifactLoader key={`${artifact.engine}/${artifact.artifact_id}`} engine={artifact.engine} artifactId={artifact.artifact_id} view={viewFor(artifact.kind)}>
           {(a) => <ResultsView results={studyResults(s.metrics, a.payload, { basis, siblings: entry.results })} />}
         </ArtifactLoader>
@@ -393,7 +393,7 @@ export function WorkbenchPage() {
   if (catalog.isError) body = <ErrorState error={catalog.error} onRetry={() => void catalog.refetch()} />
   else if (catalog.isPending) body = <SkeletonBlock rows={8} label="Loading published studies" />
   else if (!networkKey || !entry || !artifact)
-    body = <EmptyState title="No published studies">The artifact catalog (GET /api/v1/artifacts) lists no artifact of a known study.</EmptyState>
+    body = <EmptyState title="No published studies">The server lists no published studies.</EmptyState>
   else
     body = (
       <div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -433,7 +433,7 @@ export function WorkbenchPage() {
   return (
     <div className="flex flex-col gap-4 p-4">
       <PageHeader
-        title="Research workbench"
+        title="Research Workbench"
         subtitle="Choose a research network, then a published study: scenario and assumptions, results, limitations, solver and dataset versions, references and a downloadable reproduction manifest — all read from published artifacts and the repository docs."
       />
       <Disclaimer>Studies run on research test systems and example datasets. Results describe the models, not any real power system.</Disclaimer>

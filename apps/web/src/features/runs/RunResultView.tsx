@@ -289,7 +289,7 @@ export function RunResultView({
                   ['Network', network ? `${network.name} (${network.id})` : (job.network_id ?? NO_VALUE)],
                   ['Source', network?.source?.url ? <a key="u" className="break-all text-accent underline" href={network.source.url} target="_blank" rel="noreferrer">{network.source.url}</a> : NO_VALUE],
                   ['Version', network?.source?.version ?? NO_VALUE],
-                  ['License', network?.license?.spdx ?? NO_VALUE],
+                  ['Licence', network?.license?.spdx ?? NO_VALUE],
                   ['Attribution', network?.license?.attribution ?? NO_VALUE],
                   ['Dataset sha256', <code key="d" className="break-all font-mono">{str('dataset_sha256') ?? network?.network_sha256 ?? NO_VALUE}</code>],
                 ]}

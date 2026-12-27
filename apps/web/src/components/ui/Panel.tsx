@@ -34,7 +34,7 @@ export function Panel({
             {icon && <span className="mt-0.5 flex shrink-0 text-fg-subtle">{icon}</span>}
             <div className="min-w-0">
               {title && (
-                <h2 id={headingId} className="truncate text-sm font-semibold tracking-tight text-fg">
+                <h2 id={headingId} className="text-sm font-semibold tracking-tight text-fg">
                   {title}
                 </h2>
               )}
@@ -69,7 +69,7 @@ export function PageHeader({
         </div>
         {subtitle && <p className="mt-0.5 max-w-3xl text-sm text-fg-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-start gap-2">{actions}</div>}
     </div>
   )
 }

@@ -120,7 +120,7 @@ describe('RunPage', () => {
     expect(within(screen.getByTestId('metrics')).getByText('0 MWh')).toBeInTheDocument()
   })
 
-  it('shows "Job not found" for a 404 job id and stays there (no polling back to a skeleton)', async () => {
+  it('shows "Run not found" for a 404 job id and stays there (no polling back to a skeleton)', async () => {
     const fetchMock = vi.fn(async (input: string) => {
       const url = new URL(input, 'http://localhost')
       // Body exactly as the live API returns it for an expired job id.
@@ -143,14 +143,14 @@ describe('RunPage', () => {
       </QueryClientProvider>,
     )
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Job not found' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Run not found' })).toBeInTheDocument()
     expect(screen.getByText(/HTTP 404 · job_not_found/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Run a scenario in Crisis Studio' })).toHaveAttribute('href', '/studio')
-    expect(document.title).toBe('Job not found · GridStorm')
+    expect(document.title).toBe('Run not found · GridStorm')
 
     // The job poll interval is 1 s; a 404 must neither be polled nor revert to the loading skeleton.
     await new Promise((r) => setTimeout(r, 1500))
-    expect(screen.getByRole('heading', { level: 1, name: 'Job not found' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Run not found' })).toBeInTheDocument()
     expect(screen.queryByRole('status', { name: 'Loading job' })).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })

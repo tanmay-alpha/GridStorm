@@ -32,7 +32,7 @@ const FIRST_RUN = [
   {
     icon: Lightbulb,
     title: 'Read the result',
-    text: 'The result page tells you whether the grid could still supply everyone. "Unserved energy" is the size of the blackout; "demand served" is the share of customers who still got power.',
+    text: 'The result page tells you whether the grid could still supply everyone. "Unserved energy" is the size of the blackout; "demand served" is the share of the demand that was still met.',
   },
   {
     icon: GitCompareArrows,
@@ -82,7 +82,7 @@ export default function GettingStartedPage() {
       <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">How to use GridStorm</h1>
       <p className="mt-4 max-w-3xl text-base leading-relaxed text-fg-muted">
         No power-systems background needed. This page explains what GridStorm is for, walks you through your first simulation and
-        explains every page and every word you will meet.
+        explains every page and the main terms.
       </p>
       <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-2 text-sm">
         {[

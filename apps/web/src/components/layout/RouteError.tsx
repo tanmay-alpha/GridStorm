@@ -14,6 +14,7 @@ export function RouteError() {
     <main className="mx-auto max-w-xl p-6">
       <div role="alert">
         <h1 className="text-lg font-semibold text-danger">Something went wrong</h1>
+        <p className="mt-1 text-sm text-fg-muted">This page could not be shown. Reload it, or go back to the Grid Explorer.</p>
         <p className="mt-2 font-mono text-xs text-fg">{message}</p>
       </div>
       <Link to="/explore" className="mt-4 inline-block text-sm text-accent underline">

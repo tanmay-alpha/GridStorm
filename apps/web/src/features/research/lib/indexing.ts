@@ -41,7 +41,7 @@ export function groupEpisodes(items: ArtifactIndexItem[]): EpisodeGroup[] {
     const hasKeys = chronic !== null && variant !== null
     const key = hasKeys ? `${chronic}|${variant}` : it.artifact_id
     const label = hasKeys
-      ? `Chronic ${str(it.chronics_name) ?? chronic} — ${variant === 'base' ? 'no forced outage' : variant}`
+      ? `Chronic ${str(it.chronics_name) ?? chronic} — ${variant === 'base' ? 'no forced outage' : variant.replace(/^outage-(\d+)-(\d+)-(\d+)$/, 'forced outage of line $1_$2_$3')}`
       : (it.title ?? it.artifact_id)
     const g = groups.get(key) ?? { key, label, items: [] }
     g.items.push(it)

@@ -60,6 +60,9 @@ wheel/npm notices as well when redistributing those distributions.
   If distributing binaries, retain corresponding-source and replacement/relinking rights required
   by their licences; do not assume that a parent wheel's permissive/MPL label covers bundled code.
   A source URL alone is not a substitute for meeting the applicable binary-distribution conditions.
+* **Inter 4.1** (web typeface): Copyright (c) 2016 The Inter Project Authors,
+  https://github.com/rsms/inter, SIL Open Font License 1.1. The web app ships a subset of the variable
+  font (weights 400–700); the full licence text is in `apps/web/src/assets/fonts/Inter-OFL.txt`.
 * **MATPOWER reference cases**: https://github.com/MATPOWER/matpower and the University of Washington
   Power Systems Test Case Archive https://labs.ece.uw.edu/pstca/. MATPOWER explicitly excludes its
   case files from its code's BSD licence; see the attribution record. Do not describe those test
