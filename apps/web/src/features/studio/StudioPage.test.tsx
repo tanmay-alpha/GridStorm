@@ -265,7 +265,7 @@ describe('Guided demo (IEEE 14-bus generator outage)', () => {
     const gen = case14Generators.items.find((g) => g.id === 'gen-1')!
     const others = case14Generators.items.filter((g) => g.id !== 'gen-1')
     expect(failing).toHaveAttribute('data-asset-id', gen.id)
-    expect(failing).toHaveTextContent(`generator ${gen.id} at bus ${gen.bus}`)
+    expect(failing).toHaveTextContent(`generator ${gen.id} at ${gen.bus}`)
     expect(failing).toHaveTextContent(`${gen.p_nom_mw} MW`)
     const remaining = others.reduce((s, g) => s + g.p_nom_mw, 0)
     expect(screen.getByTestId('guide-remaining')).toHaveTextContent(`${remaining} MW`)

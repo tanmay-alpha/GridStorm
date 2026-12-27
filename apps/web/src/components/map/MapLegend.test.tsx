@@ -2,19 +2,23 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { BranchLegend, BranchScaleKey } from './MapLegend'
 
+/** The legend title; its bracketed part is a separate element so it keeps its own case. */
+const title = () => screen.getByRole('figure').querySelector('figcaption')?.textContent
+
 describe('BranchLegend delta title', () => {
   it('defaults to scenario − baseline', () => {
     render(<BranchLegend mode="delta" />)
-    expect(screen.getByText('Loading change (scenario − baseline)')).toBeInTheDocument()
+    expect(title()).toBe('Loading change (scenario − baseline)')
   })
   it('names the difference the caller actually draws', () => {
     render(<BranchLegend mode="delta" deltaLabel="Loading change (mitigated − crisis)" />)
-    expect(screen.getByText('Loading change (mitigated − crisis)')).toBeInTheDocument()
-    expect(screen.queryByText('Loading change (scenario − baseline)')).not.toBeInTheDocument()
+    expect(title()).toBe('Loading change (mitigated − crisis)')
   })
   it('keeps the loading title in loading mode', () => {
     render(<BranchLegend mode="loading" deltaLabel="Loading change (mitigated − crisis)" />)
-    expect(screen.getByText('Line loading (|flow| / s_nom)')).toBeInTheDocument()
+    expect(title()).toBe('Line loading (|flow| / s_nom)')
+    // Upper-casing "s_nom" would print a different symbol.
+    expect(screen.getByText('(|flow| / s_nom)')).toHaveClass('normal-case')
   })
 })
 
