@@ -45,7 +45,7 @@ per-snapshot map views replay loading through the horizon.
 The header navigation is *Explore · Data · Simulate · Compare · Mitigation · Library*, plus an
 *Advanced research* menu (*Workbench, Contingency, Operations, Benchmarks, Methods*).
 
-The header shows the backend status (*API &lt;version&gt;*, *Checking backend…* or *Backend
+The header shows the backend status (*API &lt;version&gt;*, *Checking server…* or *Server
 unreachable*). On a free-tier backend the first request after an idle period can take about a
 minute while the service wakes up; the app retries unreachable requests with backoff meanwhile
 (`apps/web/src/main.tsx`).
@@ -303,9 +303,9 @@ commands and payload-hash verification instructions (`workbench/catalog.ts`, `ma
 
 ### Library (`/library`)
 
-*Research Library*: simulation runs (job, scenario, network, status, outcome, mode, wall time,
+*Library*: simulation runs (run id, scenario, network, status, outcome, mode, wall time,
 created), scenarios (preset/saved, network, event count, hash, spec download), datasets
-(coordinates, provenance, license, buses, snapshots, `network.nc` SHA-256, manifest download) and
+(coordinates, provenance, license, buses, snapshots, network file SHA-256, manifest download) and
 precomputed artifacts (title, engine, kind, network, JSON download).
 
 ### Contingency (`/contingency`)

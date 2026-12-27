@@ -54,15 +54,15 @@ export default function GridPreview() {
           </div>
         )}
       </div>
-      {/* Fixed two-line caption: the facts arriving later never resize the drawing above. */}
-      <figcaption className="flex h-16 shrink-0 flex-col justify-center gap-0.5 border-t border-line px-4 text-xs">
+      {/* Fixed-height caption: the facts arriving later never resize the drawing above. */}
+      <figcaption className="flex h-20 shrink-0 sm:h-16 flex-col justify-center gap-0.5 border-t border-line px-4 text-xs">
         <span className="flex min-w-0 items-center justify-between gap-3">
           <span className="truncate font-semibold text-fg">{summary?.name ?? 'IEEE 14-bus test case'}</span>
           <Link to={`/explore?network=${PREVIEW_NETWORK}`} className="inline-flex min-h-6 shrink-0 items-center gap-1 font-medium text-accent hover:underline">
             Open in Explorer <ArrowRight aria-hidden className="size-3.5" />
           </Link>
         </span>
-        <span className="tabular truncate text-fg-muted">
+        <span className="tabular text-fg-muted">
           {summary &&
             `${summary.counts.buses ?? '—'} buses · ${(summary.counts.lines ?? 0) + (summary.counts.transformers ?? 0)} branches · ${summary.counts.generators ?? '—'} generators · `}
           schematic layout, not geographic

@@ -46,7 +46,7 @@ describe('ScenarioCard', () => {
 describe('CostBasisBadge', () => {
   it('never shows a currency for an undeclared basis', () => {
     render(<CostBasisBadge basis={null} testId="cb" />)
-    expect(screen.getByTestId('cb')).toHaveTextContent('cost units (basis unknown) · unknown')
+    expect(screen.getByTestId('cb')).toHaveTextContent(/^cost units \(basis unknown\)$/)
     expect(screen.getByTestId('cb')).not.toHaveTextContent('EUR')
   })
   it('shows money unit and kind, with provenance in a keyboard-openable popover', () => {

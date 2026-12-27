@@ -16,7 +16,7 @@ test('/workbench walks network → study and downloads a reproduction manifest',
   const doc = readArtifact('pandapower', n1!) as unknown as { artifact: Record<string, unknown>; payload: { summary: { contingency_count: number } } }
 
   await page.goto('/workbench')
-  await expect(page.getByRole('heading', { level: 1, name: 'Research workbench' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Research Workbench' })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Choose a network and a study' })
   // Radios are controlled by the URL (?network=&study=): click, then assert the routed state.
   await nav.getByRole('radio', { name: /^IEEE 14-bus|^pglib-case14-ieee/ }).click()

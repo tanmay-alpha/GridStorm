@@ -1,3 +1,4 @@
+import { LabelText } from '../ui/LabelText'
 import { Legend, type LegendItem } from '../ui/Legend'
 import { DELTA_SCALE, HVDC_COLOR, LOADING_SCALE, OUTAGED_COLOR, voltageColor, voltageLegend } from '../../lib/scales'
 import type { BranchColorMode } from './layers'
@@ -72,7 +73,9 @@ export function BranchScaleKey({ mode, deltaLabel = 'Loading change (scenario âˆ
   const scale = mode === 'loading' ? LOADING_SCALE : DELTA_SCALE
   return (
     <figure className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-fg-muted" data-testid="branch-scale-key">
-      <figcaption className="gs-label">{mode === 'loading' ? 'Line loading (|flow| / s_nom)' : deltaLabel}</figcaption>
+      <figcaption className="gs-label">
+        <LabelText>{mode === 'loading' ? 'Line loading (|flow| / s_nom)' : deltaLabel}</LabelText>
+      </figcaption>
       <ul className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {[...scale.map(([, color, label]) => ({ color, label })), { color: OUTAGED_COLOR, label: mode === 'loading' ? 'out of service / no value' : 'no value in one run' }].map(
           (it) => (

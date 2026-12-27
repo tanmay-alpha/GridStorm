@@ -14,18 +14,20 @@ function themeBase(): ChartOption {
   const line = cssVar('--gs-line') || '#d5d9e0'
   const surface = cssVar('--gs-surface') || '#fff'
   const text = cssVar('--gs-fg') || '#18202b'
+  // A canvas font needs real family names: `inherit` is invalid there and silently falls back.
+  const fontFamily = getComputedStyle(document.body).fontFamily
   // Categorical series colours (--gs-chart-1…8); series that set their own colour (carriers) keep it.
   const color = PALETTE_FALLBACK.map((fallback, i) => cssVar(`--gs-chart-${i + 1}`) || fallback)
   return {
     color,
     backgroundColor: 'transparent',
-    textStyle: { color: fg, fontFamily: 'inherit', fontSize: 11 },
+    textStyle: { color: fg, fontFamily, fontSize: 12 },
     grid: { left: 56, right: 16, top: 32, bottom: 32, containLabel: false },
     legend: { textStyle: { color: fg }, top: 0, type: 'scroll', itemWidth: 12, itemHeight: 8 },
     tooltip: {
       backgroundColor: surface,
       borderColor: line,
-      textStyle: { color: text, fontSize: 11 },
+      textStyle: { color: text, fontSize: 12 },
       confine: true,
     },
     xAxis: { axisLine: { lineStyle: { color: line } }, splitLine: { lineStyle: { color: line } } },

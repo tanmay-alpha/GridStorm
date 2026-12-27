@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { Dialog } from 'radix-ui'
-import { CircleHelp, Menu, Moon, Sun, X, Zap } from 'lucide-react'
+import { ChevronDown, CircleHelp, Menu, Moon, Sun, X, Zap } from 'lucide-react'
 import { useHealth } from '../../api/hooks'
 import { PageHelp } from '../../features/help/PageHelp'
 import { useTheme } from '../../lib/themeContext'
@@ -14,7 +14,7 @@ function BackendStatus() {
   const h = useHealth()
   const state = h.isPending ? 'checking' : h.error ? 'down' : 'up'
   const label =
-    state === 'checking' ? 'Checking backend…' : state === 'down' ? 'Backend unreachable' : `API ${h.data?.version ?? ''}`
+    state === 'checking' ? 'Checking server…' : state === 'down' ? 'Server unreachable' : `API ${h.data?.version ?? ''}`
   return (
     <span
       role="status"
@@ -23,8 +23,8 @@ function BackendStatus() {
       data-state={state}
       title={state === 'up' && h.data?.git_sha ? `git ${h.data.git_sha}` : label}
       className={cn(
-        // min-w-0 + truncate: on narrow screens the longest labels ("Checking backend…",
-        // "Backend unreachable") must shrink instead of widening the header past the viewport.
+        // min-w-0 + truncate: on narrow screens the longest labels ("Checking server…",
+        // "Server unreachable") must shrink instead of widening the header past the viewport.
         'inline-flex min-w-0 max-w-[9.5rem] items-center gap-1.5 rounded border px-2 py-0.5 text-2xs font-medium whitespace-nowrap sm:max-w-none',
         state === 'up' && 'border-ok/40 text-ok',
         state === 'down' && 'border-danger/50 bg-danger-soft text-danger',
@@ -149,8 +149,16 @@ export function AppLayout() {
         </NavLink>
         <nav aria-label="Main" className="ml-2 hidden min-w-0 flex-1 items-center gap-4 lg:flex">
           <div aria-label="Main workspace"><NavItems idPrefix="nav-main" /></div>
-          <details ref={researchMenu} className="relative">
-            <summary className={cn('flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm text-fg-muted hover:bg-surface-2', RESEARCH_NAV.some((n) => location.pathname.startsWith(n.to)) && 'bg-accent-soft text-accent')}>Advanced research</summary>
+          <details ref={researchMenu} className="group/research relative">
+            <summary
+              className={cn(
+                'flex min-h-11 cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-medium [&::-webkit-details-marker]:hidden',
+                RESEARCH_NAV.some((n) => location.pathname.startsWith(n.to)) ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
+              )}
+            >
+              Advanced research
+              <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform group-open/research:rotate-180" />
+            </summary>
             <div className="gs-panel absolute right-0 top-full mt-2 w-72 p-2 shadow-xl">
               <NavItems
                 research

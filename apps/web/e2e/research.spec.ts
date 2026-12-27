@@ -43,7 +43,7 @@ test('/benchmarks renders StormBench, StormRisk, cross-engine and PyPSA artifact
   await expect(rs).toContainText(
     `95 % CI ${formatNumber(est.ci95_low_mwh as number)} – ${formatNumber(est.ci95_high_mwh as number)} MWh`,
   )
-  await expect(rs).toContainText(`Estimator ${est.estimator}`)
+  await expect(rs).toContainText(`Estimator ${String(est.estimator).replaceAll('_', ' ')}`)
   await expect(rs).toContainText(`${formatNumber(est.n_samples as number)} samples`)
   await expect(rs.getByRole('img', { name: /Running EENS estimate/ })).toBeVisible()
 

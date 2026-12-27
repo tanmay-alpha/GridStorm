@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { formatDelta, formatQuantity, type Unit } from '../../lib/format'
 import { cn } from './cn'
+import { LabelText } from './LabelText'
 
 const TONE_TEXT = { danger: 'text-danger', warn: 'text-warn', ok: 'text-ok' } as const
 const TONE_RULE = { danger: 'before:bg-danger', warn: 'before:bg-warn', ok: 'before:bg-ok' } as const
@@ -39,9 +40,9 @@ export function MetricCard({
         tone && `before:absolute before:inset-y-0 before:left-0 before:w-[3px] ${TONE_RULE[tone]}`,
       )}
     >
-      <div className="flex items-center justify-between gap-1">
-        <span className="gs-label truncate" title={label}>
-          {label}
+      <div className="flex flex-wrap items-center justify-between gap-1">
+        <span className="gs-label">
+          <LabelText>{label}</LabelText>
         </span>
         {provenance}
       </div>

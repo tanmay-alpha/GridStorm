@@ -53,7 +53,7 @@ also has a tips bar under the menu; *How to use this page* opens its steps and t
   which commit is deployed)
 
 The API runs on Render's free tier. After idling it sleeps, and the first request takes about
-30 s (occasionally up to a minute) to wake it; the web app shows *Checking backend…* and retries
+30 s (occasionally up to a minute) to wake it; the web app shows *Checking server…* and retries
 meanwhile. Live solves are limited to one at a time, with per-job time and memory limits.
 
 This README describes GridStorm 3.3, deployed on 2026-11-17 (web and API built from `565aea3`;

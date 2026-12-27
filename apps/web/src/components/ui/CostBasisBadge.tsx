@@ -25,14 +25,16 @@ const KIND_TONE: Record<CostBasisKind, Tone> = {
 export function CostBasisBadge({ basis, testId }: { basis: CostBasis | null | undefined; testId?: string }) {
   const unit = moneyUnit(basis)
   const kind = basis ? KIND_SHORT[basis.kind] : 'unknown'
+  // "illustrative cost units" already names its kind; do not print it twice.
+  const text = unit.includes(kind) ? unit : `${unit} · ${kind}`
   return (
     <span data-testid={testId} data-cost-kind={basis?.kind ?? 'unknown'} className="inline-flex">
       <InfoPopover
-        label={`${unit} · ${kind} — cost basis: ${costBasisKindLabel(basis)}. Show details`}
+        label={`${text} — cost basis: ${costBasisKindLabel(basis)}. Show details`}
         testId={testId ? `${testId}-trigger` : undefined}
         trigger={
           <Badge tone={basis ? KIND_TONE[basis.kind] : 'neutral'} caps={false}>
-            {unit} · {kind}
+            {text}
           </Badge>
         }
       >

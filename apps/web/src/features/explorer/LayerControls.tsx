@@ -130,7 +130,9 @@ export function FilterControls({
   return (
     <div className="flex flex-col gap-3">
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="gs-label mb-1.5">Voltage [kV]</legend>
+        <legend className="gs-label mb-1.5">
+          Voltage <span className="normal-case">[kV]</span>
+        </legend>
         {levels.length > 1 && (
           <div role="group" aria-label="Quick voltage filter" className="flex flex-wrap gap-1.5" data-testid="voltage-quick-filter">
             <button type="button" aria-pressed={all} className={chip(all)} onClick={() => onFilters({ ...filters, minKv: null, maxKv: null })}>

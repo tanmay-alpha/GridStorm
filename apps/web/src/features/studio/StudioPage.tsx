@@ -78,7 +78,7 @@ function issuesAt(issues: ValidationIssue[], ...paths: string[]): string | undef
 }
 
 const FORECAST_TEXT: Record<ExecutionAvailability, string> = {
-  live: 'The backend solves this scenario now (execution mode: live).',
+  live: 'The server solves this scenario now (execution mode: live).',
   precomputed:
     'This exact scenario matches a verified precomputed result; the server returns it (execution mode: precomputed).',
   unavailable: 'This scenario cannot run here: no live solve on this grid and no verified result for this exact scenario.',
@@ -271,7 +271,7 @@ export default function StudioPage() {
       </div>
     )
   if (netList.length === 0)
-    return <EmptyState title="No networks available">Scenarios need a network dataset in the backend catalog.</EmptyState>
+    return <EmptyState title="No networks available">The server lists no networks, so there is no grid to build a scenario on.</EmptyState>
 
   const local = spec ? localIssues(spec) : []
   const runReport = reportFromError(run.error)
@@ -674,7 +674,7 @@ export default function StudioPage() {
   } else if (spec) {
     content = (
       <div className="flex flex-col gap-3">
-        <Panel title="Step 4 · Validate and run" description="The backend validates the scenario against the dataset on every change.">
+        <Panel title="Step 4 · Validate and run" description="The server checks the scenario against the dataset on every change.">
           <div className="flex flex-col gap-3">
             {validation.error && !runReport ? (
               <ErrorState error={validation.error} title="Validation request failed" onRetry={() => void validation.refetch()} />
@@ -774,7 +774,7 @@ export default function StudioPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col gap-3 p-3 md:p-4">
       <PageHeader
         title="Crisis Studio"
-        subtitle="Choose a grid, choose a crisis, review the settings and run it on the backend."
+        subtitle="Choose a grid, choose a crisis, review the settings and run it."
         badges={
           presetRecord && !edited ? (
             <Badge tone="info">preset</Badge>
@@ -840,7 +840,7 @@ export default function StudioPage() {
       {liveExecution === false && network && (
         <ScientificNotice kind="limitation" testId="live-execution-notice" title={`Live solves disabled for ${network.id} on this deployment`}>
           <p>
-            This backend runs live solves only for grids within its memory budget
+            This server runs live solves only for grids within its memory budget
             {liveNetworks.length > 0 && (
               <>
                 {' '}
@@ -953,7 +953,7 @@ export default function StudioPage() {
           ) : (
             <Panel title="What a run gives you">
               <ul className="flex list-disc flex-col gap-1 pl-4 text-xs text-fg-muted">
-                <li>An optimal dispatch of the grid under your crisis, solved by the backend or served from a verified precomputed result.</li>
+                <li>An optimal dispatch of the grid under your crisis, solved by the server or served from a verified precomputed result.</li>
                 <li>Unserved energy, demand served, line loading and congestion, and the operating cost in the dataset’s own cost basis.</li>
                 <li>A Grid Impact Brief whose every statement links to the stored values it was derived from.</li>
                 <li>Comparison against the grid’s baseline run once one has completed, and downloadable result, report and reproduction manifest.</li>

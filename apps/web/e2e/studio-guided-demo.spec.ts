@@ -49,7 +49,7 @@ for (const [label, size] of [
     await expect(panel).toBeVisible()
     const failing = panel.getByTestId('guide-failing-asset')
     await expect(failing).toHaveAttribute('data-asset-id', 'gen-1')
-    await expect(failing).toContainText(`generator gen-1 at bus ${gen1.bus}`)
+    await expect(failing).toContainText(`generator gen-1 at ${gen1.bus}`)
     await expect(failing).toContainText(`${gen1.p_nom_mw} MW`)
     await expect(panel.getByTestId('guide-question')).toContainText('generator gen-1 out')
     await expect(page.getByTestId('guide-run')).toBeEnabled()

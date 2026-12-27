@@ -18,7 +18,7 @@ const EXECUTION_LABEL: Record<ExecutionAvailability, string> = {
 }
 
 const EXECUTION_DESCRIPTION: Record<ExecutionAvailability, string> = {
-  live: 'The backend solves this scenario when you run it.',
+  live: 'The server solves this scenario when you run it.',
   precomputed: 'This exact scenario (same StormSpec hash) has a verified stored result; the server returns it instead of solving.',
   unavailable: 'No live solve for this grid here and no verified result for this exact scenario; the server would refuse it.',
   checking: 'Checking the deployment policy and the index of verified results…',

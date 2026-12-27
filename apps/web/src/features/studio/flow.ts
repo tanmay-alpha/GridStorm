@@ -135,7 +135,7 @@ export function runBlockReason(g: RunGateInput): string | null {
   if (!g.crisisChosen) return 'Choose a crisis scenario first (step 2).'
   if (g.submitting) return 'Submitting…'
   if (g.localIssues > 0 || g.valid === false) return 'Fix the validation errors listed below to enable running.'
-  if (g.validating || g.valid === null) return 'Waiting for the backend to validate this scenario…'
+  if (g.validating || g.valid === null) return 'Waiting for the server to validate this scenario…'
   if (g.availability === 'checking') return 'Checking for a matching verified precomputed result…'
   if (g.availability === 'unavailable')
     return 'This deployment does not solve this network live and has no verified result for this exact scenario, so the server would refuse it.'

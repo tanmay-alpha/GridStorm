@@ -145,7 +145,7 @@ export function EpisodeReplay({ episode }: { episode: Episode }) {
         <label htmlFor={sliderId} className="flex min-w-[14rem] flex-1 flex-col gap-1">
           <span className="gs-label">
             Step {formatNumber(t ?? row)} of {formatNumber(episode.t[rows - 1] ?? rows - 1)}
-            {dt && <span className="ml-2 font-mono text-fg-muted">{dt}</span>}
+            {dt && <span className="tabular ml-2 text-fg-muted">{dt.replace('T', ' ')}</span>}
           </span>
           <input
             id={sliderId}
@@ -177,7 +177,7 @@ export function EpisodeReplay({ episode }: { episode: Episode }) {
               caption={layout?.coordinateNote ?? undefined}
             />
           )}
-          {!rho && <p className="text-xs text-warn">No grid state at this row (game over).</p>}
+          {!rho && <p className="text-xs text-warn">No grid state at this step (game over).</p>}
           <Legend
             title="Line loading ρ"
             items={[...LOADING_SCALE.map(([, color, label]) => ({ label, color, shape: 'line' as const })), { label: 'disconnected', color: OUTAGED_COLOR, shape: 'line' as const }]}
@@ -277,7 +277,7 @@ export function OperationsPage() {
   if (index.isError) body = <ErrorState error={index.error} onRetry={() => void index.refetch()} />
   else if (index.isPending) body = <SkeletonBlock rows={6} label="Loading episode index" />
   else if (!group || !current)
-    body = <EmptyState title="No Grid2Op episodes published">The backend lists no grid2op episode artifacts (data/artifacts/grid2op).</EmptyState>
+    body = <EmptyState title="No Grid2Op episodes published">The server lists no Grid2Op episodes.</EmptyState>
   else
     body = (
       <>

@@ -20,7 +20,7 @@ function SourceDetails({ summary, detail }: { summary: NetworkSummary; detail: N
           ['Version', src?.version ?? NO_VALUE],
           ['Upstream commit', src?.upstream_commit ? <code className="font-mono">{shortHash(src.upstream_commit, 12)}</code> : NO_VALUE],
           ['Retrieved', formatTimestamp(m?.retrieved_at)],
-          ['License', lic?.spdx ?? NO_VALUE],
+          ['Licence', lic?.spdx ?? NO_VALUE],
           ['Redistribution', lic?.redistribution ?? NO_VALUE],
           ['Attribution', lic?.attribution ?? NO_VALUE],
           ['network.nc sha256', summary.network_sha256 ? <code className="font-mono" title={summary.network_sha256}>{shortHash(summary.network_sha256, 16)}</code> : NO_VALUE],

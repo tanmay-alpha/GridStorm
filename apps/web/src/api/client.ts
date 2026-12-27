@@ -106,7 +106,7 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     })
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err
-    throw new ApiError(0, 'backend_unreachable', `Backend unreachable at ${API_BASE_URL || window.location.origin}`)
+    throw new ApiError(0, 'backend_unreachable', `No response from ${API_BASE_URL || window.location.origin}`)
   }
   if (!res.ok) throw await parseError(res)
   return (await res.json()) as T
@@ -119,7 +119,7 @@ async function fetchOk(path: string, query?: Query, signal?: AbortSignal): Promi
     res = await fetch(buildUrl(path, query), { signal })
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err
-    throw new ApiError(0, 'backend_unreachable', 'Backend unreachable')
+    throw new ApiError(0, 'backend_unreachable', 'No response from the server')
   }
   if (!res.ok) throw await parseError(res)
   return res

@@ -44,7 +44,7 @@ function EngineVersions() {
   }, [index.data])
   if (index.isError) return <ErrorState error={index.error} onRetry={() => void index.refetch()} />
   if (index.isPending) return <SkeletonBlock rows={3} label="Loading artifact index" />
-  if (firstPerEngine.length === 0) return <EmptyState title="No published artifacts">The backend artifact index is empty.</EmptyState>
+  if (firstPerEngine.length === 0) return <EmptyState title="No published artifacts">The server lists no published artifacts.</EmptyState>
   return (
     <div className="relative overflow-x-auto" role="region" aria-label="Engine versions (table)" tabIndex={0}>
       <table className="w-full text-xs">
@@ -97,7 +97,7 @@ const networkColumns: Column<NetworkDetail>[] = [
   },
   {
     key: 'license',
-    header: 'License',
+    header: 'Licence',
     render: (r) => {
       const l = r.manifest?.license ?? r.license
       if (!l) return NO_VALUE
@@ -138,7 +138,7 @@ function DataProvenance() {
   let body
   if (networks.isError) body = <ErrorState error={networks.error} onRetry={() => void networks.refetch()} />
   else if (networks.isPending) body = <SkeletonBlock rows={4} label="Loading network manifests" />
-  else if (networks.data.length === 0) body = <EmptyState title="No networks published">GET /api/v1/networks returned no datasets.</EmptyState>
+  else if (networks.data.length === 0) body = <EmptyState title="No networks published">The server lists no networks.</EmptyState>
   else {
     const rows: NetworkDetail[] = networks.data.map((n, i) => details[i]?.data ?? n)
     const failed = details.filter((d) => d.isError).length
@@ -176,7 +176,7 @@ export function MethodsPage() {
         </Panel>
       </div>
 
-      <Panel title="Equations" id="equations" description="Definitions as used in payloads and the UI.">
+      <Panel title="Equations" id="equations" description="Definitions as used in GridStorm results.">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {EQUATIONS.map((e) => (
             <article key={e.id} className="rounded border border-line p-3" aria-labelledby={`eq-${e.id}`}>

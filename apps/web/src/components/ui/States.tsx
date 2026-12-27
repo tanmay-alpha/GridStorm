@@ -44,7 +44,7 @@ export function LoadingState({
       <SkeletonBlock rows={rows} label={label} />
       {slow && (
         <p role="status" className="text-xs text-fg-muted" data-testid="loading-slow">
-          Still waiting for the GridStorm API. A hosted backend that was idle can take 30–60 s to
+          Still waiting for the GridStorm server. After an idle period it can take 30–60 s to
           start; this page continues automatically when it answers.
         </p>
       )}
@@ -102,9 +102,9 @@ export function ErrorState({
   const heading =
     title ??
     (noResponse
-      ? 'Backend unreachable or waking up'
+      ? 'Server unreachable or waking up'
       : gatewayDown
-        ? 'Backend temporarily unavailable'
+        ? 'Server temporarily unavailable'
         : apiErr?.status === 404
           ? 'Not found'
           : 'Request failed')
@@ -126,8 +126,8 @@ export function ErrorState({
       )}
       {apiErr?.unreachable && (
         <p className="text-xs text-fg-muted" data-testid="backend-wake-hint">
-          {noResponse ? 'The GridStorm API did not respond.' : 'The GridStorm API host reported it is not ready.'} The hosted
-          backend runs on a free tier and can take 30–60 s to wake up after being idle — please retry in a minute.
+          {noResponse ? 'The GridStorm server did not respond.' : 'The GridStorm server is not ready yet.'} It runs on a free
+          hosting plan and can take 30–60 s to wake up after being idle. Please retry in a minute.
           {import.meta.env.DEV && (
             <>
               {' '}

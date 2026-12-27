@@ -90,7 +90,9 @@ const plural = (n: number, one: string, many = `${one}s`) => `${formatNumber(n)}
 
 function snapshotRange(w: { start?: number; end?: number } | null | undefined): string {
   if (!w || (w.start === undefined && w.end === undefined)) return 'the whole horizon'
-  return `snapshots ${w.start ?? 0}–${(w.end ?? 0) - 1}`
+  const first = w.start ?? 0
+  const last = (w.end ?? 0) - 1
+  return first === last ? `snapshot ${first}` : `snapshots ${first}–${last}`
 }
 
 function eventText(e: StormEvent): string {

@@ -104,7 +104,7 @@ function networkStats(summary: NetworkSummary): string[] {
 function CanvasBar({ summary, legend }: { summary: NetworkSummary | null; legend: ReactNode }) {
   const stats = summary ? networkStats(summary) : []
   return (
-    <div className="flex h-11 shrink-0 items-center gap-2.5 overflow-hidden border-b border-line bg-surface px-3" data-testid="explorer-canvas-bar">
+    <div className="flex min-h-[4.5rem] shrink-0 flex-wrap items-center gap-x-2.5 border-b border-line bg-surface px-3 py-1 sm:h-11 sm:min-h-0 sm:flex-nowrap sm:overflow-hidden sm:py-0" data-testid="explorer-canvas-bar">
       {summary ? (
         <>
           {legend}
@@ -115,9 +115,9 @@ function CanvasBar({ summary, legend }: { summary: NetworkSummary | null; legend
               Geographic layout — OSM basemap
             </span>
           )}
-          <p className="flex min-w-0 flex-1 items-baseline gap-2 text-xs">
+          <p className="flex min-w-0 basis-full items-baseline gap-2 text-xs sm:flex-1 sm:basis-0">
             <span className="hidden shrink-0 font-semibold text-fg lg:inline">{summary.name}</span>
-            <span className="tabular truncate text-fg-muted" title={stats.join(' · ')} data-testid="network-stats">
+            <span className="tabular text-fg-muted sm:line-clamp-2" title={stats.join(' · ')} data-testid="network-stats">
               {stats.join(' · ')}
             </span>
           </p>
@@ -221,8 +221,7 @@ export default function ExplorerPage() {
   if (!sel.networks.isPending && sel.list.length === 0)
     return (
       <EmptyState title="No networks available">
-        The backend catalog (<code>data/networks/catalog.json</code>) lists no networks. Import one with the
-        network-import pipeline.
+        The server lists no networks.
       </EmptyState>
     )
 

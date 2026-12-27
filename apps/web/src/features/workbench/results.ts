@@ -78,7 +78,7 @@ function stormrisk(p: Rec): StudyResults {
   const e = r.estimates
   return {
     metrics: [
-      { label: `${e.metric ?? 'EENS'} (${e.estimator ?? 'Monte Carlo'})`, value: formatQuantity(e.eens, 'MWh') },
+      { label: `${e.metric ?? 'EENS'} (${e.estimator?.replaceAll('_', ' ') ?? 'Monte Carlo'})`, value: formatQuantity(e.eens, 'MWh') },
       { label: '95 % CI', value: e.ciLow !== null && e.ciHigh !== null ? `${formatNumber(e.ciLow)} – ${formatNumber(e.ciHigh)} MWh` : NO_VALUE },
       { label: 'Std. error', value: formatQuantity(e.se, 'MWh') },
       { label: 'LOLP', value: formatNumber(e.lolp, 4) },

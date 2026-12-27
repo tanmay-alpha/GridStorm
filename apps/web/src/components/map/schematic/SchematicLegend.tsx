@@ -67,7 +67,9 @@ export function SchematicLegend({
     <div className="flex flex-col gap-2 text-xs" data-testid="schematic-legend">
       {mode === 'voltage' ? (
         <figure>
-          <figcaption className="gs-label mb-1">Nominal voltage (dataset v_nom)</figcaption>
+          <figcaption className="gs-label mb-1">
+            Nominal voltage <span className="normal-case">(dataset v_nom)</span>
+          </figcaption>
           <ul className="flex flex-col gap-0.5">
             {facts.levels.map((kv) => (
               <Row key={kv} swatch={line(schematicVoltageColor(kv))}>
