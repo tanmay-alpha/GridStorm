@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ban, Download, FileJson, FileText } from 'lucide-react'
 import { api, ApiError } from '../../api/client'
 import { qk, TERMINAL_STATUSES, useAssetTable, useJob, useJobArtifacts, useNetwork, useResult, useScenario } from '../../api/hooks'
+import type { StormSpec } from '../../api/stormspec'
 import type { CostBasis, GridstormResult, Job, JobStage, ResultMetrics, SolverInfo } from '../../api/types'
 import {
   Badge,
@@ -312,6 +313,17 @@ function OnThisPage({ solved }: { solved: boolean }) {
   )
 }
 
+/**
+ * The StormSpec this run solved, or null when the API has no record of it. `job.scenario_id` is not a
+ * record id: an edited preset keeps the preset's id, so looking it up would describe other settings.
+ * A preset can also change after the run, hence the hash check.
+ */
+function useRunSpec(job: Job): StormSpec | null {
+  const recordId = job.scenario_record_id ?? null
+  const record = useScenario(recordId, recordId !== null).data
+  return record && record.hash === job.scenario_hash ? record.spec : null
+}
+
 /** Outcome banner, brief, "what changed" and result sections for a completed run with a loaded result. */
 function CompletedRun({
   job,
@@ -330,8 +342,7 @@ function CompletedRun({
   const { plan } = useBaselinePlan(job)
   const baselineJobId = plan?.kind === 'compare' ? plan.baselineJob.id : undefined
   const baseline = useResult(baselineJobId, !!baselineJobId)
-  const recordId = job.scenario_record_id ?? job.scenario_id
-  const scenario = useScenario(recordId, !!recordId)
+  const spec = useRunSpec(job)
   const hasStorage = (result.assets.storage_units?.length ?? 0) > 0
   const storageUnits = useAssetTable(job.network_id, 'storage_units', hasStorage)
   const basis = resolveCostBasis(result, network.data)
@@ -340,10 +351,10 @@ function CompletedRun({
       buildBrief(result, {
         baseline: baseline.data ?? null,
         network: network.data,
-        scenario: scenario.data?.spec ?? null,
+        scenario: spec,
         storageUnits: storageUnits.data ?? null,
       }),
-    [result, baseline.data, network.data, scenario.data, storageUnits.data],
+    [result, baseline.data, network.data, spec, storageUnits.data],
   )
   const outaged = useMemo(() => outagedKeys(result), [result])
   const highlighted = useMemo(() => (baseline.data ? changedBranchKeys(baseline.data, result) : []), [baseline.data, result])
@@ -583,8 +594,7 @@ export default function RunPage() {
  * query keys; CompletedRun reads the cache) instead of one request wave after the result renders.
  */
 function PrefetchBriefInputs({ job }: { job: Job }) {
-  const recordId = job.scenario_record_id ?? job.scenario_id
-  useScenario(recordId, !!recordId)
+  useRunSpec(job)
   const { plan } = useBaselinePlan(job)
   useResult(plan?.kind === 'compare' ? plan.baselineJob.id : undefined, true)
   return null

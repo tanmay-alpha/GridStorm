@@ -544,7 +544,7 @@ export default function StudioPage() {
               </h3>
               <p className="mt-0.5 text-xs text-fg-muted">
                 {snaps
-                  ? `The grid has ${plural(snaps.count, 'snapshot')} × ${formatQuantity(snaps.resolution_h, 'h')} (${formatTimestamp(snaps.start)} → ${formatTimestamp(snaps.end)}).`
+                  ? `The grid has ${plural(snaps.count, 'snapshot')} × ${formatQuantity(snaps.resolution_h, 'h')}${snaps.start && snaps.end ? ` (${formatTimestamp(snaps.start)} → ${formatTimestamp(snaps.end)})` : ''}.`
                   : 'Snapshot metadata unavailable.'}
               </p>
             </div>

@@ -1,5 +1,10 @@
 """Audit public completed results; opt in with ``-m network -s``.
 
+Each result is checked against the scenario its job solved, taken from the run report.
+``job["scenario_id"]`` is only the id written in the submitted spec: it need not be in the
+catalogue, and an edited preset keeps the preset's id. A job submitted from a catalogue record
+names it in ``scenario_record_id``; that record is checked too.
+
 HTTP 410/500 result bodies are unavailable evidence, never scientific passes. Every such
 job is printed with its status, and a wholly unavailable inventory makes this test skip.
 """
@@ -59,10 +64,10 @@ def test_public_completed_results():
             print(json.dumps(row))
             continue
         assert status == 200, (job["id"], status)
-        sid = quote(job.get("scenario_record_id") or job["scenario_id"], safe="")
-        status, detail = get_json(base, f"/api/v1/scenarios/{sid}")
-        assert status == 200, (job["id"], status, detail)
-        scenario = stormspec.Scenario.model_validate(detail["spec"])
+        status, run_report = get_json(base, f"/api/v1/reports/{jid}?format=json")
+        assert status == 200, (job["id"], status, run_report)
+        run = run_report["reproducibility"]["run"]
+        scenario = stormspec.Scenario.model_validate(run["scenario_spec"])
         report = evaluate_result(result, scenario, job["id"])
         expected_hash = stormspec.scenario_hash(scenario)
         report.require(
@@ -70,14 +75,23 @@ def test_public_completed_results():
             all(
                 value == expected_hash
                 for value in (
-                    detail["hash"],
+                    run["scenario_hash"],
                     job["scenario_hash"],
                     result["scenario_hash"],
                     result["manifest"]["scenario_hash"],
                 )
             ),
-            "scenario hash differs between normalized spec/job/result/manifest",
+            "scenario hash differs between executed spec/report/job/result/manifest",
         )
+        if job["scenario_record_id"] is not None:
+            sid = quote(job["scenario_record_id"], safe="")
+            status, record = get_json(base, f"/api/v1/scenarios/{sid}")
+            assert status == 200, (job["id"], status, record)
+            report.require(
+                "provenance",
+                record["hash"] == stormspec.scenario_hash(record["spec"]) == expected_hash,
+                "catalogue record differs from the scenario the job solved",
+            )
         report.require(
             "provenance",
             result["network_id"] == scenario.dataset.network_id,
