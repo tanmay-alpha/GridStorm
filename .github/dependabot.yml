@@ -48,8 +48,10 @@ updates:
         update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: linopy
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # Patch releases too: the committed PyPSA artifacts record solver version 1.16.0, so any other
+      # release fails scientific.yml's reference comparison. Bump together with regenerated artifacts.
       - dependency-name: highspy
-        update-types: [version-update:semver-major, version-update:semver-minor]
+        update-types: [version-update:semver-major, version-update:semver-minor, version-update:semver-patch]
       # pandapower 3.5.x AC-OPF (pypower/d2Sbr_dV2.py) uses sparse `.H`, removed in SciPy 1.14
       # (pyproject pins scipy<1.14); SciPy 1.13 in turn caps numpy below 2.3. Dependabot rewrote the
       # pin and broke stormml (AttributeError: 'csr_matrix' object has no attribute 'H'), and its

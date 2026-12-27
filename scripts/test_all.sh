@@ -53,8 +53,8 @@ for c in "${COMPONENTS[@]}"; do
     status="sync-error"
   fi
   if [ "$status" = ok ]; then
-    args=(-q -p no:cacheprovider)
-    [ -n "$MARKEXPR" ] && args+=(-m "$MARKEXPR")
+    # Always pass -m: an empty expression also overrides a component's own `-m` in addopts.
+    args=(-q -p no:cacheprovider -m "$MARKEXPR")
     (cd "$c" && uv run --no-sync pytest "${args[@]}") >>"$log" 2>&1
     rc=$?
     case $rc in
