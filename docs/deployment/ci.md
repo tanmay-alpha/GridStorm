@@ -57,7 +57,7 @@ that no committed artifact justifies.
 | `packages/stormbench` | Dependabot | pandapower held; numerics covered by its tests and `scientific.yml` |
 | `packages/stormml` | Dependabot | `scipy<1.14` and pandapower 3.5.4 held |
 | `packages/stormrisk` | Dependabot | PyPSA stack; engine minors held |
-| `workers/pypsa`, `services/api`, `services/analytics` | Dependabot | PyPSA stack; engine minors and `sqlalchemy<2.1` held |
+| `workers/pypsa`, `services/api`, `services/analytics` | Dependabot | PyPSA stack; engine minors, every highspy release and `sqlalchemy<2.1` held |
 | `workers/advisor`, `workers/distribution` | Dependabot | pandapower and `pandas<3` held |
 | `workers/grid2op` | Dependabot | Grid2Op, `lightsim2grid<1.4` and `pandas<3` held (committed operation traces) |
 | `pipelines/observed` | Dependabot | PyPSA stack; bundle rebuild checked by `observatory.yml` |
